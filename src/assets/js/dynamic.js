@@ -43,6 +43,11 @@
       }
       home.insertAdjacentHTML("afterbegin", html);
     }
+    var fg = document.querySelector("#featured-news-grid");
+    if (fg) {
+      var destList = list.filter(function (n) { return n.destacada; }).slice(0, 3);
+      if (destList.length) fg.innerHTML = destList.map(function (n) { return card(n); }).join("");
+    }
     var dest = document.querySelector(".most-read-list");
     if (dest) dest.innerHTML = list.filter(function (n) { return n.destacada; }).slice(0, 5).map(function (n, i) { return '<li><span class="num">' + (i + 1) + '</span><a href="' + esc(n.url) + '">' + esc(n.title) + '</a></li>'; }).join("");
     var grid = document.querySelector("[data-filter-grid]"), chips = document.querySelector("[data-filters]");

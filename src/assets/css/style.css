@@ -638,6 +638,19 @@ body.is-playing .tick-near:not(.tick-lbl) { background: var(--accent); animation
 }
 .card-lead:hover::before { opacity: 1; transform: translateY(0); }
 
+/* Featured News Grid - vertical cards with large 16:9 image */
+#featured-news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1180px) { #featured-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { #featured-news-grid { grid-template-columns: 1fr; gap: 10px; } }
+#featured-news-grid .card { flex-direction: column; }
+#featured-news-grid .card-media { aspect-ratio: 16 / 9; }
+#featured-news-grid .card-body { padding: 14px 16px 16px; }
+#featured-news-grid .card-tag-row { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; }
+#featured-news-grid .card-tag { background: rgba(8, 8, 9, 0.8); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+#featured-news-grid .tag-live { background: var(--accent); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+#featured-news-grid .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
 
 /* 10. BARRA LATERAL (widgets) ----------------------------------------------------------- */
 .sidebar { display: flex; flex-direction: column; gap: 16px; }
