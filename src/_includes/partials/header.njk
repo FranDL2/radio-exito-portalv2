@@ -1,0 +1,116 @@
+{% set u = page.url %}
+<header class="site-header" data-header>
+  <div class="container header-top">
+    <a href="/" class="brand" aria-label="{{ site.nombre }} {{ site.frecuencia }}, inicio">
+      {% include "components/logo.njk" %}
+      <span class="brand-freq">{{ site.frecuencia }}</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navegación principal" data-nav>
+      <span class="nav-indicator" aria-hidden="true"></span>
+      <a class="nav-link" href="/"{% if u == "/" %} aria-current="page"{% endif %}><span class="lh">Inicio</span></a>
+      <a class="nav-link" href="/radio-en-vivo.html"{% if u == "/radio-en-vivo.html" %} aria-current="page"{% endif %}><span class="lh">Radio en Vivo</span></a>
+      <a class="nav-link" href="/programacion.html"{% if u == "/programacion.html" %} aria-current="page"{% elif "/programacion/" in u %} data-current="group"{% endif %}><span class="lh">Programación</span></a>
+      <div class="has-sub">
+        <a class="nav-link" href="/noticias/"{% if u == "/noticias/" %} aria-current="page"{% elif "/noticias/" in u or "/seccion/" in u %} data-current="group"{% endif %}><span class="lh">Noticias</span></a>
+        <button class="nav-sub-toggle" type="button" aria-expanded="false" aria-controls="nav-sub-noticias" aria-label="Ver secciones de noticias"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="nav-sub" id="nav-sub-noticias">
+          <ul class="nav-sub-panel">
+            {% for c in categorias %}<li><a href="/seccion/{{ c.slug }}/"{% if u == "/seccion/" + c.slug + "/" %} aria-current="page"{% endif %}><span class="lh">{{ c.nombre }}</span></a></li>{% endfor %}
+            <li><a href="/tapas-de-diarios.html"{% if u == "/tapas-de-diarios.html" %} aria-current="page"{% endif %}><span class="lh">Tapas de diarios</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <a class="nav-link" href="/nosotros.html"{% if u == "/nosotros.html" %} aria-current="page"{% elif u == "/equipo.html" %} data-current="group"{% endif %}><span class="lh">Nosotros</span></a>
+      <a class="nav-link" href="/contacto.html"{% if u == "/contacto.html" %} aria-current="page"{% endif %}><span class="lh">Contacto</span></a>
+      <a class="nav-link" href="/publicidad.html"{% if u == "/publicidad.html" %} aria-current="page"{% endif %}><span class="lh">Publicidad</span></a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a class="nav-admin" href="/admin/" data-no-router><span class="lh">Admin</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="live-badge" href="/radio-en-vivo.html" data-play-stream aria-label="Escuchar Radio Éxito en vivo ahora">
+        <span class="live-dot" aria-hidden="true"></span><span class="live-badge-text">EN VIVO</span>
+      </a>
+
+      <div class="hsearch js-only" data-hsearch>
+        <svg class="goo-defs" aria-hidden="true" width="0" height="0"><defs><filter id="goo" filterUnits="userSpaceOnUse" x="-1200" y="-300" width="2400" height="1200"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -15" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></defs></svg>
+        <form class="hsearch-form" action="/buscar.html" method="get" role="search">
+          <button class="hsearch-toggle" type="button" aria-label="Abrir buscador" aria-expanded="false" aria-controls="hsearch-results">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+          <label class="visually-hidden" for="hsearch-input">Buscar en el sitio</label>
+          <input id="hsearch-input" class="hsearch-input" type="search" name="q" placeholder="Buscar noticias, programas, secciones" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hsearch-results" aria-autocomplete="list" tabindex="-1">
+          <button class="hsearch-close" type="button" aria-label="Cerrar buscador" tabindex="-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </form>
+        <div class="hsearch-results" id="hsearch-results" role="listbox" aria-label="Resultados de búsqueda" hidden></div>
+        <p class="visually-hidden" role="status" aria-live="polite" data-hsearch-status></p>
+      </div>
+      <a class="icon-btn no-js-only" href="/buscar.html" aria-label="Buscar noticias">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </a>
+
+      <span class="header-theme">{% include "components/theme-toggle.njk" %}</span>
+
+      <button id="menu-toggle" class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-haspopup="dialog">
+        <span class="menu-btn-label">Menú</span>
+        <span class="menu-btn-icon" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+
+<div class="menu-scrim" data-menu-close aria-hidden="true"></div>
+<aside id="site-menu" class="menu-panel" role="dialog" aria-modal="true" aria-label="Menú del sitio" inert>
+  <div class="menu-top">
+    <span class="menu-brand">{{ site.nombre }} <b>{{ site.frecuencia }}</b></span>
+    <button class="menu-close" type="button" data-menu-close aria-label="Cerrar menú">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <nav aria-label="Menú principal">
+    <ul class="menu-links">
+      {% set enlaces = [["/", "Inicio"], ["/radio-en-vivo.html", "Radio en Vivo"], ["/programacion.html", "Programación"], ["/noticias/", "Noticias"], ["/nosotros.html", "Nosotros"], ["/contacto.html", "Contacto"], ["/publicidad.html", "Publicidad"]] %}
+      {% for e in enlaces %}
+      <li style="--i: {{ loop.index0 }}">
+        <a href="{{ e[0] }}"{% if u == e[0] %} aria-current="page"{% endif %}>
+          <span>{{ e[1] }}</span>
+          <svg class="arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <div class="menu-more" style="--i: 7">
+    <button class="menu-sections-btn" type="button" data-expand aria-expanded="false" aria-controls="menu-sections" id="menu-sections-btn">
+      <span>Secciones de noticias</span><span class="expand-icon" aria-hidden="true"></span>
+    </button>
+    <div class="expand" id="menu-sections" role="region" aria-labelledby="menu-sections-btn">
+      <div class="expand-inner">
+        <ul class="menu-chips">
+          {% for c in categorias %}<li><a href="/seccion/{{ c.slug }}/">{{ c.nombre }}</a></li>{% endfor %}
+          <li><a href="/tapas-de-diarios.html">Tapas de diarios</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="menu-foot" style="--i: 8">
+    <button class="btn btn-primary" type="button" data-play-stream data-play-toggle>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <span data-play-label>Escuchar en vivo</span>
+    </button>
+    <button class="menu-theme" type="button" data-theme-toggle><span class="theme-toggle-icon" aria-hidden="true"></span><span class="theme-toggle-text">Tema</span></button>
+  </div>
+  <ul class="menu-minor" style="--i: 9">
+    <li><a href="/equipo.html">Equipo</a></li>
+    <li><a href="/buscar.html">Buscar</a></li>
+    <li><a href="/rss.xml" data-no-router>RSS</a></li>
+    <li><a href="/admin/" data-no-router>Admin</a></li>
+  </ul>
+</aside>

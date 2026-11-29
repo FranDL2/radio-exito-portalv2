@@ -1,0 +1,75 @@
+---
+permalink: "/programacion.html"
+layout: layouts/base.njk
+title: "Programación"
+description: "Grilla de programación de Radio Éxito 105.1: horarios y programas de lunes a domingo."
+---
+{% set dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] %}
+<section class="page-head">
+  <div class="container">
+    <h1>Programación</h1>
+    <p class="lead">Todos nuestros programas, día por día. Elegí un día y tocá un programa para ver su ficha.</p>
+  </div>
+</section>
+
+<section class="container list-section">
+  <div class="on-air-strip" data-live-current></div>
+
+  {% if collections.programas.length %}
+    <div class="day-tabs-wrap">
+      <div class="day-tabs" role="tablist" aria-label="Días de la semana">
+        <span class="day-tab-indicator" aria-hidden="true"></span>
+        {% for dia in dias %}
+        <button class="day-tab" type="button" role="tab" id="tab-{{ loop.index0 }}" aria-controls="panel-{{ loop.index0 }}" data-day="{{ dia }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ dia }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% for dia in dias %}
+    {% set d = loop.index0 %}
+    {% set programasDelDia = collections.programas | enDia(dia) %}
+    <ul class="schedule-list" id="panel-{{ d }}" role="tabpanel" aria-labelledby="tab-{{ d }}" data-day="{{ dia }}"{% if not loop.first %} hidden{% endif %}>
+      {% if programasDelDia.length %}
+        {% for p in programasDelDia %}
+        <li class="program" data-program="{{ p.data.nombre }}">
+          <button class="program-head" type="button" id="prog-btn-{{ d }}-{{ loop.index0 }}" data-expand aria-expanded="false" aria-controls="prog-{{ d }}-{{ loop.index0 }}">
+            <span class="program-time"><b>{{ p.data.horaInicio }}</b><span>{{ p.data.horaFin }}</span></span>
+            <span class="program-main">
+              <span class="program-name">{{ p.data.nombre }}</span>
+              {% if p.data.conductor %}<span class="program-host">{{ p.data.conductor }}</span>{% endif %}
+            </span>
+            <span class="tag-live program-badge" hidden>Al aire</span>
+            <span class="expand-icon" aria-hidden="true"></span>
+          </button>
+          <div class="expand" id="prog-{{ d }}-{{ loop.index0 }}" role="region" aria-labelledby="prog-btn-{{ d }}-{{ loop.index0 }}">
+            <div class="expand-inner">
+              <div class="program-detail">
+                <div class="program-thumb">
+                  {% if p.data.foto %}<img src="{{ p.data.foto }}" alt="{{ p.data.nombre }}" width="320" height="320" loading="lazy" decoding="async">{% else %}<span class="monogram" aria-hidden="true">{{ p.data.nombre | iniciales }}</span>{% endif %}
+                </div>
+                <div class="program-info">
+                  {% if p.data.descripcion %}<p>{{ p.data.descripcion }}</p>{% endif %}
+                  <p class="program-meta">{{ p.data.horaInicio }} a {{ p.data.horaFin }} · {{ p.data.dias | join(", ") }}</p>
+                  <div class="program-actions">
+                    <button class="btn btn-primary btn-sm" type="button" data-play-stream>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Escuchar en vivo
+                    </button>
+                    <a class="btn btn-outline btn-sm" href="{{ p.url }}">Ficha completa <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      {% else %}
+        <li class="empty-state">Todavía no hay programas cargados para {{ dia }}.</li>
+      {% endif %}
+    </ul>
+    {% endfor %}
+
+    <p class="hint">Horarios sujetos a modificaciones. Ante feriados o eventos especiales, la programación puede variar.</p>
+  {% else %}
+    <p class="empty-state">Todavía no hay programas cargados. Se pueden agregar desde <a href="/admin/">/admin</a> → Programación.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,201 @@
+/* dynamic.js — aplica sobre el sitio estático lo que se edita en /admin (guardado en KV):
+   noticias, sponsors, banner, programación, textos de Nosotros, streaming y reseñas.
+   Si todavía no se editó nada (o la API no responde), el sitio queda tal como se generó. */
+(function () {
+  "use strict";
+  var RE = window.RE, data = null, ready = null, streamDone = false;
+  var esc = function (s) { return RE.escapeHtml(s == null ? "" : s); };
+  var CATS = window.RE_CATS || [];
+  function catName(slug) { var c = CATS.filter(function (x) { return x.slug === slug; })[0]; return c ? c.nombre : slug; }
+  function initials(t) { var w = String(t || "").trim().split(/\s+/).filter(function (x) { return x.length > 2 || /^[A-ZÁÉÍÓÚÑ]/.test(x); }); return w.slice(0, 2).map(function (x) { return x.charAt(0); }).join("").toUpperCase(); }
+  var PLACEHOLDER = '<span class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 64" width="120" height="64"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg></span>';
+  var ARROW = '<svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var fmt = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+  /* --- Noticias ------------------------------------------------------------ */
+  function cleanPreview(t) {
+    if (!t) return "";
+    var s = String(t).replace(/^copete\s*:?\s*/i, "").replace(/^noti[^\s]*\s*/i, "").trim();
+    return s.length > 180 ? s.slice(0, 177) + "…" : s;
+  }
+  function card(n, size) {
+    var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="640" height="400" loading="' + (size === "lead" ? "eager" : "lazy") + '" decoding="async">' : PLACEHOLDER;
+    var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
+    var previewImg = n.imagen && size !== "lead" ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
+    return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
+      '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +
+      '<h3>' + esc(n.title) + '</h3>' + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></div></a>';
+  }
+  function after() { RE.runModule("reveal"); if (RE.content) RE.content.smartDates(); }
+
+  function news() {
+    var list = data.news; if (!Array.isArray(list)) return;
+    var home = document.querySelector(".hero") && document.querySelector(".portal-main");
+    if (home) {
+      Array.prototype.slice.call(home.children).forEach(function (c) { if (!c.classList.contains("local-strip")) c.remove(); });
+      var html;
+      if (!list.length) html = '<p class="empty-state">Todavía no hay noticias publicadas.</p>';
+      else {
+        var lead = list.filter(function (n) { return n.ultimaHora; })[0] || list[0], rest = list.filter(function (n) { return n !== lead; });
+        html = '<div class="section-bar"><div><h2>Últimas coberturas</h2><p class="section-sub">Actualizaciones periódicas de las ' + CATS.length + ' secciones regionales</p></div><a class="link-arrow" href="/noticias/">Explorar archivo ' + ARROW + '</a></div>' +
+          '<div class="featured-grid">' + card(lead, "lead") + '<div class="featured-stack">' + rest.slice(0, 3).map(function (n) { return card(n, "row"); }).join("") + '</div></div>' +
+          (rest.length > 3 ? '<div class="section-bar"><h2>Más noticias</h2><a class="link-arrow" href="/noticias/">Ver todas ' + ARROW + '</a></div><div class="news-grid">' + rest.slice(3).map(function (n) { return card(n); }).join("") + '</div>' : "");
+      }
+      home.insertAdjacentHTML("afterbegin", html);
+    }
+    var dest = document.querySelector(".most-read-list");
+    if (dest) dest.innerHTML = list.filter(function (n) { return n.destacada; }).slice(0, 5).map(function (n, i) { return '<li><span class="num">' + (i + 1) + '</span><a href="' + esc(n.url) + '">' + esc(n.title) + '</a></li>'; }).join("");
+    var grid = document.querySelector("[data-filter-grid]"), chips = document.querySelector("[data-filters]");
+    if (grid && chips) {
+      grid.innerHTML = list.map(function (n) { return card(n); }).join("");
+      chips.innerHTML = '<a class="chip" href="/noticias/" data-filter="todas" aria-current="true">Todas <span class="chip-count">' + list.length + '</span></a>' +
+        CATS.map(function (c) { var k = list.filter(function (n) { return n.categoria === c.slug; }).length; return k ? '<a class="chip" href="/seccion/' + esc(c.slug) + '/" data-filter="' + esc(c.slug) + '">' + esc(c.nombre) + ' <span class="chip-count">' + k + '</span></a>' : ""; }).join("");
+      RE.runModule("filters");
+    }
+    var m = /^\/seccion\/([^/]+)\//.exec(location.pathname), sg = m && document.querySelector(".portal-main .news-grid");
+    if (sg) {
+      var mine = list.filter(function (n) { return n.categoria === m[1]; });
+      sg.innerHTML = mine.map(function (n) { return card(n); }).join("");
+      var lead = document.querySelector(".section-head-inline .lead");
+      if (lead) lead.textContent = mine.length ? mine.length + (mine.length === 1 ? " noticia" : " noticias") + " en esta sección, más recientes primero." : "Noticias de " + catName(m[1]) + ".";
+    }
+    after();
+  }
+
+  /* --- Nota creada o editada desde el panel (/noticia/?s=...) ------------------------ */
+  function article() {
+    var box = document.getElementById("dyn-article"); if (!box) return;
+    var id = new URLSearchParams(location.search).get("s"), n = (data.news || []).filter(function (x) { return x.id === id; })[0];
+    if (!n) { box.innerHTML = '<div class="container list-section"><p class="empty-state">No encontramos esta noticia. <a href="/noticias/">Ver todas las noticias</a>.</p></div>'; return; }
+    var url = location.href.split("#")[0], msg = "Mirá esta noticia de " + RE.config.STATION_NAME + ":\n\n" + n.title + "\n\n" + url;
+    document.title = n.title + " | " + RE.config.STATION_NAME;
+    var related = (data.news || []).filter(function (x) { return x.id !== n.id; }).sort(function (a, b) { return (b.categoria === n.categoria) - (a.categoria === n.categoria); }).slice(0, 3);
+    box.innerHTML = '<article data-article data-title="' + esc(n.title) + '"><div class="container article-header"><a class="back-link" href="/seccion/' + esc(n.categoria) + '/">' + esc(catName(n.categoria)) + '</a>' +
+      (n.ultimaHora ? '<span class="card-tag-row"><span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span></span>' : "") +
+      '<h1>' + esc(n.title) + '</h1>' + (n.resumen ? '<p class="article-lead">' + esc(n.resumen) + '</p>' : "") + '<p class="article-meta"><time datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></p>' +
+      (n.imagen ? '<img class="article-cover" src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="1200" height="675">' : "") + '</div>' +
+      '<div class="container article-body">' + n.html +   // ya viene saneado por el servidor
+      '<div class="share-row"><span class="share-label">Compartir</span><a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://api.whatsapp.com/send?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' +
+      '<a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '">Facebook</a>' +
+      '<a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(n.title) + '&url=' + encodeURIComponent(url) + '">X</a></div></div>' +
+      (related.length ? '<div class="container related"><div class="section-bar"><h2>También te puede interesar</h2></div><div class="news-grid">' + related.map(function (x) { return card(x); }).join("") + '</div></div>' : "") + '</article>';
+    after();
+  }
+
+  /* --- Banner, sponsors, programación, Nosotros, streaming, reseñas ---------------------- */
+  function hero() {
+    var h = data.hero, a = document.querySelector("[data-hero]"); if (!h || !a) return;
+    if (h.url) a.setAttribute("href", h.url);
+    var img = a.querySelector("img"); if (img && h.imagen) { img.src = h.imagen; img.alt = h.titulo || ""; }
+  }
+  function sponsors() {
+    var list = data.sponsors; if (!Array.isArray(list)) return;
+    list = list.filter(function (s) { return s.activo !== false && s.imagen; }).sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
+    var strip = document.querySelector(".sponsor-strip");
+    if (!list.length) { if (strip) strip.remove(); return; }
+    var items = "";
+    for (var rep = 0; rep < 4; rep++) list.forEach(function (s) {
+      var inner = '<img src="' + esc(s.imagen) + '" alt="' + (rep ? "" : esc(s.nombre)) + '" height="88" loading="lazy" decoding="async">';
+      items += '<li class="marquee-item"' + (rep ? ' aria-hidden="true"' : "") + '>' + (s.url ? '<a class="sponsor-card" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer sponsored" data-no-router data-sponsor="' + esc(s.nombre) + '"' + (rep ? ' tabindex="-1"' : "") + '>' + inner + '</a>' : '<span class="sponsor-card">' + inner + '</span>') + '</li>';
+    });
+    if (!strip) {
+      var h = document.querySelector(".hero"); if (!h) return;
+      h.insertAdjacentHTML("afterend", '<section class="sponsor-strip" aria-label="Auspiciantes y banners comerciales"><div class="container"><div class="strip-head"><span class="strip-title"><i aria-hidden="true"></i>Auspiciantes y banners comerciales</span><span class="strip-hint">Se detiene al apoyar el cursor</span></div></div><div class="marquee"><ul class="marquee-track"></ul></div></section>');
+      strip = document.querySelector(".sponsor-strip");
+    }
+    strip.querySelector(".marquee").style.setProperty("--n", list.length);
+    strip.querySelector(".marquee-track").innerHTML = items;
+  }
+  function schedule() {
+    var p = data.programs; if (!Array.isArray(p)) return;
+    window.RE_SCHEDULE = p.map(function (x) { return { nombre: x.nombre, conductor: x.conductor, horaInicio: x.horaInicio, horaFin: x.horaFin, dias: x.dias, url: "/programacion.html" }; });
+    document.querySelectorAll(".schedule-list").forEach(function (ul, d) {
+      var day = ul.getAttribute("data-day"), mine = p.filter(function (x) { return (x.dias || []).indexOf(day) !== -1; }).sort(function (a, b) { return a.horaInicio < b.horaInicio ? -1 : 1; });
+      ul.innerHTML = !mine.length ? '<li class="empty-state">Todavía no hay programas cargados para ' + esc(day) + '.</li>' : mine.map(function (x, i) {
+        var id = "prog-" + d + "-" + i;
+        return '<li class="program" data-program="' + esc(x.nombre) + '"><button class="program-head" type="button" id="' + id + '-b" data-expand aria-expanded="false" aria-controls="' + id + '"><span class="program-time"><b>' + esc(x.horaInicio) + '</b><span>' + esc(x.horaFin) + '</span></span><span class="program-main"><span class="program-name">' + esc(x.nombre) + '</span>' + (x.conductor ? '<span class="program-host">' + esc(x.conductor) + '</span>' : "") + '</span><span class="tag-live program-badge" hidden>Al aire</span><span class="expand-icon" aria-hidden="true"></span></button>' +
+          '<div class="expand" id="' + id + '" role="region" aria-labelledby="' + id + '-b"><div class="expand-inner"><div class="program-detail"><div class="program-thumb">' + (x.foto ? '<img src="' + esc(x.foto) + '" alt="' + esc(x.nombre) + '" width="320" height="320" loading="lazy">' : '<span class="monogram" aria-hidden="true">' + esc(initials(x.nombre)) + '</span>') + '</div><div class="program-info">' + (x.descripcion ? '<p>' + esc(x.descripcion) + '</p>' : "") + '<p class="program-meta">' + esc(x.horaInicio) + ' a ' + esc(x.horaFin) + ' · ' + esc((x.dias || []).join(", ")) + '</p><div class="program-actions"><button class="btn btn-primary btn-sm" type="button" data-play-stream>Escuchar en vivo</button></div></div></div></div></div></li>';
+      }).join("");
+    });
+    RE.runModule("expand");
+    if (RE.content) RE.content.live();
+  }
+  function nosotros() {
+    var n = data.nosotros; if (!n) return;
+    document.querySelectorAll("[data-nos]").forEach(function (el) { var v = n[el.getAttribute("data-nos")]; if (v) el.textContent = v; });
+    /* Timeline Historia */
+    var historiaBody = document.querySelector("#historia .about-body .timeline");
+    if (historiaBody && Array.isArray(n.etapas) && n.etapas.length) {
+      var tl = n.etapas.map(function (e) {
+        return '<article class="tl-item" data-reveal><div class="tl-year">' + esc(e.anio) + '</div><div class="tl-card"><h3>' + esc(e.titulo) + '</h3><p>' + esc(e.descripcion) + '</p>' + (e.imagen ? '<figure class="tl-img"><img src="' + esc(e.imagen) + '" alt="' + esc(e.titulo) + '" width="800" height="450" loading="lazy"></figure>' : "") + '</div></article>';
+      }).join("");
+      historiaBody.innerHTML = tl;
+    } else if (historiaBody && n.historiaVacia) {
+      historiaBody.innerHTML = '<p class="empty-state">' + esc(n.historiaVacia) + '</p>';
+    }
+    /* Gallery Recorrido */
+    var galleryTrack = document.querySelector("#recorrido .about-body .gallery-track");
+    if (galleryTrack && Array.isArray(n.galeria) && n.galeria.length) {
+      var gal = n.galeria.map(function (g) {
+        return '<button class="gallery-open" type="button" data-lb-src="' + esc(g.imagen) + '" data-lb-alt="' + esc(g.titulo || "") + '" data-lb-title="' + esc(g.titulo || "") + '" data-lb-date="' + esc(g.fecha || "") + '" data-lb-desc="' + esc(g.descripcion || "") + '" aria-label="Ver imagen: ' + esc(g.titulo || "imagen") + '"><img src="' + esc(g.imagen) + '" alt="' + esc(g.titulo || "") + '" width="600" height="400" loading="lazy"></button>';
+      }).join("");
+      galleryTrack.innerHTML = gal;
+      RE.runModule("gallery");
+    } else if (galleryTrack && n.recorridoVacio) {
+      galleryTrack.innerHTML = '<p class="empty-state">' + esc(n.recorridoVacio) + '</p>';
+    }
+    RE.runModule("reveal");
+  }
+  function stream() {
+    if (streamDone || !data.stream) return; streamDone = true;
+    var u = data.stream.url || "";
+    RE.config.STREAM_URL = u; RE.config.MIXED_CONTENT_BLOCKED = location.protocol === "https:" && u.indexOf("http://") === 0;
+    var st = document.getElementById("player-status-text");
+    if (!u && st) { st.textContent = "Transmisión en preparación"; st.classList.remove("err"); }
+  }
+  function team() {
+    var list = data.team; if (!Array.isArray(list)) return;
+    var grid = document.querySelector(".grid-3.team-grid"); if (!grid) return;
+    if (!list.length) { grid.innerHTML = '<p class="empty-state">Todavía no hay integrantes cargados.</p>'; return; }
+    var html = list.map(function (t) {
+      return '<div class="info-card team-card" data-reveal><div class="team-photo">' + (t.foto ? '<img src="' + esc(t.foto) + '" alt="' + esc(t.nombre) + '" loading="lazy" width="240" height="240">' : '<span class="placeholder" aria-hidden="true">' + esc(initials(t.nombre)) + '</span>') + '</div><div class="team-body"><h3>' + esc(t.nombre) + '</h3><p class="team-role">' + esc(t.rol) + '</p>' + (t.bio ? '<p class="team-bio">' + esc(t.bio) + '</p>' : "") + '</div></div>';
+    }).join("");
+    grid.innerHTML = html;
+    RE.runModule("reveal");
+  }
+  function reviews() {
+    var list = data.reviews, box = document.querySelector("[data-testi]"); if (!Array.isArray(list) || !box) return;
+    if (!list.length && box.querySelector(".empty-state")) return;
+    function op(t) { var s = Math.min(5, Math.max(1, t.estrellas | 0)); return '<figure class="testimonial"><div class="testimonial-head"><span class="avatar" aria-hidden="true">' + esc(initials(t.nombre)) + '</span><figcaption><strong>' + esc(t.nombre) + '</strong><span>' + esc(t.lugar) + '</span></figcaption></div><span class="stars"><span class="visually-hidden">' + s + ' de 5 estrellas</span><span aria-hidden="true">' + new Array(s + 1).join("★") + '</span></span><blockquote><p>' + esc(t.mensaje) + '</p></blockquote></figure>'; }
+    if (!list.length) box.innerHTML = '<p class="empty-state">Todavía no hay mensajes publicados. ¡Sé el primero en dejar el tuyo!</p>';
+    else if (list.length >= 6) box.innerHTML = '<div class="testi-cols">' + [0, 1, 2].map(function (c) { var one = list.filter(function (_, i) { return i % 3 === c; }).map(op).join(""); return '<div class="testi-col"><div>' + one + '</div><div aria-hidden="true">' + one + '</div></div>'; }).join("") + '</div>';
+    else box.innerHTML = '<div class="testimonials">' + list.map(op).join("") + '</div>';
+  }
+  function reviewForm() {
+    var f = document.querySelector("[data-review-form]"); if (!f || f.__b) return; f.__b = true;
+    var st = f.querySelector("[data-review-status]"), btn = f.querySelector("[type=submit]");
+    function say(t, s) { st.textContent = t; st.setAttribute("data-state", s); }
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var fd = new FormData(f), body = { nombre: fd.get("nombre"), lugar: fd.get("lugar"), estrellas: fd.get("estrellas"), mensaje: fd.get("mensaje"), web: fd.get("web") };
+      if (!String(body.nombre).trim() || !String(body.lugar).trim()) return say("Completá tu nombre y tu barrio o localidad.", "error");
+      if (!body.estrellas) return say("Elegí de 1 a 5 estrellas.", "error");
+      if (String(body.mensaje).trim().length < 10) return say("Escribí un mensaje un poco más largo (mínimo 10 caracteres).", "error");
+      btn.disabled = true; say("Enviando…", "info");
+      fetch("/api/resenas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Error"); }); })
+        .then(function () { say("¡Gracias! Recibimos tu mensaje. Se publicará cuando lo revise el equipo de la radio.", "success"); f.reset(); })
+        .catch(function (err) { say(err.message && err.message !== "Error" ? err.message : "No pudimos enviar tu mensaje. Probá de nuevo más tarde.", "error"); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
+  function apply() { if (!data) return; stream(); hero(); sponsors(); schedule(); nosotros(); team(); reviews(); news(); article(); }
+
+  RE.register("dynamic", {
+    init: function () {
+      ready = fetch("/api/public", { credentials: "same-origin", cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { data = j || {}; }).catch(function () { data = {}; });
+    },
+    page: function () { reviewForm(); if (ready) ready.then(apply); }
+  });
+})();

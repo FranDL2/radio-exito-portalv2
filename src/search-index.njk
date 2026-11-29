@@ -1,0 +1,69 @@
+---
+permalink: "/search-index.json"
+eleventyExcludeFromCollections: true
+---
+{% set paginas = [
+  { t: "Inicio", u: "/", r: "Portada de Radio Éxito: radio en vivo y últimas noticias." },
+  { t: "Radio en vivo", u: "/radio-en-vivo.html", r: "Escuchá la transmisión en vivo las 24 horas." },
+  { t: "Programación", u: "/programacion.html", r: "Grilla de programas y horarios de lunes a domingo." },
+  { t: "Noticias", u: "/noticias/", r: "Todas las noticias de La Cruz, Corrientes y la región." },
+  { t: "Nosotros", u: "/nosotros.html", r: "Quiénes somos, historia, recorrido, misión y compromiso." },
+  { t: "Equipo", u: "/equipo.html", r: "Conductores y periodistas de la radio." },
+  { t: "Publicidad", u: "/publicidad.html", r: "Anunciá en Radio Éxito." },
+  { t: "Contacto", u: "/contacto.html", r: "Cómo comunicarte con la radio." },
+  { t: "Tapas de diarios", u: "/tapas-de-diarios.html", r: "Accesos a las tapas de los principales diarios." }
+] %}
+[
+{%- for post in collections.noticias %}
+{
+  "tipo": "noticia",
+  "title": {{ post.data.title | dump | safe }},
+  "resumen": {{ (post.data.resumen or "") | dump | safe }},
+  "text": {{ (post.templateContent | stripHtml | truncar(600)) | dump | safe }},
+  "categoria": {{ (post.data.categoria | nombreCategoria(categorias)) | dump | safe }},
+  "etiquetas": {{ (post.data.etiquetas or []) | dump | safe }},
+  "url": {{ post.url | dump | safe }},
+  "date": {{ post.date | isoDate | dump | safe }},
+  "fecha": {{ (post.date | fechaLarga) | dump | safe }}
+},
+{%- endfor %}
+{%- for p in collections.programas %}
+{
+  "tipo": "programa",
+  "title": {{ p.data.nombre | dump | safe }},
+  "resumen": {{ (p.data.descripcion or "") | dump | safe }},
+  "text": {{ ((p.data.conductor or "") + " " + (p.data.dias | join(" "))) | dump | safe }},
+  "categoria": "Programa",
+  "etiquetas": [],
+  "url": {{ p.url | dump | safe }},
+  "date": "",
+  "fecha": {{ (p.data.horaInicio + " a " + p.data.horaFin) | dump | safe }}
+},
+{%- endfor %}
+{%- for c in categorias %}
+{
+  "tipo": "seccion",
+  "title": {{ c.nombre | dump | safe }},
+  "resumen": {{ ("Noticias de " + c.nombre) | dump | safe }},
+  "text": "",
+  "categoria": "Sección",
+  "etiquetas": [],
+  "url": {{ ("/seccion/" + c.slug + "/") | dump | safe }},
+  "date": "",
+  "fecha": ""
+},
+{%- endfor %}
+{%- for pg in paginas %}
+{
+  "tipo": "pagina",
+  "title": {{ pg.t | dump | safe }},
+  "resumen": {{ pg.r | dump | safe }},
+  "text": "",
+  "categoria": "Página",
+  "etiquetas": [],
+  "url": {{ pg.u | dump | safe }},
+  "date": "",
+  "fecha": ""
+}{% if not loop.last %},{% endif %}
+{%- endfor %}
+]

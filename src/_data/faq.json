@@ -1,0 +1,10 @@
+{
+  "titulo": "Preguntas frecuentes",
+  "items": [
+    { "pregunta": "¿En qué frecuencia se escucha Radio Éxito?", "respuesta": "En FM 105.1, desde La Cruz, Corrientes." },
+    { "pregunta": "¿Puedo escuchar la radio por internet?", "respuesta": "Sí. Tocá “Escuchar ahora” y la transmisión en vivo suena desde este sitio, las 24 horas." },
+    { "pregunta": "¿Dónde está la radio?", "respuesta": "En La Cruz, Corrientes. La dirección exacta está en la página de Contacto." },
+    { "pregunta": "¿Cómo me comunico con la radio?", "respuesta": "Por WhatsApp o por correo electrónico: los datos están en la página de Contacto." },
+    { "pregunta": "¿Cómo puedo anunciar en Radio Éxito?", "respuesta": "En la página de Publicidad encontrás cómo hacerlo." }
+  ]
+}

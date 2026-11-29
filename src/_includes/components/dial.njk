@@ -1,0 +1,15 @@
+{# Dial de FM: la aguja marca la frecuencia de la emisora (site.frecuencia). La banda FM (88–108 MHz) es la estándar. #}
+{% set pos = ((site.frecuencia | float) - 88) / 20 %}
+{% set needleIdx = pos * 40 %}
+<div class="dial" data-dial data-freq="{{ site.frecuencia }}" style="--needle: {{ pos | round(4) }}">
+  <div class="dial-top">
+    <span class="dial-band">FM</span>
+    <span class="dial-readout"><span data-dial-readout>{{ site.frecuencia }}</span><small>MHz</small></span>
+  </div>
+  <div class="dial-scale" aria-hidden="true">
+    <div class="dial-ticks">
+      {% for i in range(0, 41) %}<span class="tick{% if i % 4 == 0 %} tick-major{% endif %}{% if i % 8 == 0 %} tick-lbl{% endif %}{% if (i - needleIdx) | abs <= 6 %} tick-near{% endif %}" style="--d: {{ ((i * 7) % 5) * 0.09 }}s">{% if i % 8 == 0 %}<b>{{ (88 + i / 2) | int }}</b>{% endif %}</span>{% endfor %}
+    </div>
+    <span class="dial-needle"></span>
+  </div>
+</div>

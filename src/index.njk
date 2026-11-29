@@ -1,0 +1,86 @@
+---
+layout: layouts/base.njk
+title: ""
+---
+{% import "components/news-card.njk" as m %}
+{% import "components/sponsor-strip.njk" as ss %}
+{% set portadaNoticias = collections.noticias | portada %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="hero-status"><span class="live-dot" aria-hidden="true"></span>En vivo desde La Cruz, Corrientes</p>
+      <h1 class="hero-title" data-stagger>{{ site.nombre }} {{ site.frecuencia }}</h1>
+      <p class="hero-tagline" data-stagger data-sd="350">La radio de La Cruz. El valor de la palabra, las 24 horas, para toda la región.</p>
+      <p class="hero-flip"><span class="visually-hidden">Tu radio de música, información y servicio</span><span aria-hidden="true">Tu radio de <span class="flip" data-flip="música|información|servicio">música</span></span></p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg btn-metal" type="button" data-play-stream data-play-toggle>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span data-play-label>Escuchar ahora</span>
+        </button>
+        <a class="btn btn-ghost btn-lg" href="/programacion.html">Ver programación <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+    <div class="hero-dial">{% include "components/dial.njk" %}</div>
+  </div>
+</section>
+
+{% if portadaNoticias.lead %}
+<div class="container">
+  <div class="section-bar">
+    <h2>Destacadas</h2>
+  </div>
+  <div class="featured-row" data-reveal>
+    {{ m.articleCard(portadaNoticias.lead, "row") }}
+    {% for post in portadaNoticias.resto | limitar(2) %}{{ m.articleCard(post, "row") }}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{{ ss.sponsorStrip("home") }}
+
+<div class="container portal-layout">
+  <div class="portal-main">
+    {% if portadaNoticias.lead %}
+      <div class="section-bar">
+        <div>
+          <h2>Últimas coberturas</h2>
+          <p class="section-sub">Actualizaciones periódicas de las {{ categorias.length }} secciones regionales</p>
+        </div>
+        <a class="link-arrow" href="/noticias/">Explorar archivo <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="featured-grid">
+        {{ m.articleCard(portadaNoticias.lead, "lead") }}
+      </div>
+
+      {% if portadaNoticias.resto.length > 2 %}
+      <div class="section-bar">
+        <h2>Más noticias</h2>
+        <a class="link-arrow" href="/noticias/">Ver todas <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <div class="news-grid">
+        {% for post in portadaNoticias.resto %}
+          {% if loop.index0 >= 2 %}{{ m.articleCard(post) }}{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% else %}
+      <p class="empty-state">Todavía no hay noticias publicadas. Entrá a <a href="/admin/">/admin</a> para cargar la primera.</p>
+    {% endif %}
+
+    <aside class="local-strip">
+      <div>
+        <h2>La radio de La Cruz, Corrientes</h2>
+        <p>{{ site.eslogan }}. Acompañamos a la comunidad con música, información y servicio, todos los días del año.</p>
+      </div>
+      <a class="btn btn-outline" href="/nosotros.html">Conocer la radio <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </aside>
+  </div>
+
+  <aside class="portal-sidebar">
+    {% include "components/weather.njk" %}
+    {% include "components/dollar.njk" %}
+  </aside>
+</div>
+
+{% include "components/home-extras.njk" %}

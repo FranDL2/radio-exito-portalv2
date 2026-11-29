@@ -1,0 +1,25 @@
+{# Cinta continua de auspiciantes y banners (logo-slider). Se oculta sola si sponsors.json no tiene imágenes.
+   Los ítems con "url" son enlaces; los que no la tienen son sólo imagen. #}
+{% macro sponsorStrip(posicion) %}
+{% set lista = sponsors.items | sponsorsPara(posicion) %}
+{% if lista.length %}
+<section class="sponsor-strip" aria-label="Auspiciantes y banners comerciales">
+  <div class="container">
+    <div class="strip-head"><span class="strip-title"><i aria-hidden="true"></i>Auspiciantes y banners comerciales</span><span class="strip-hint">Se detiene al apoyar el cursor</span></div>
+  </div>
+  <div class="marquee" style="--n: {{ lista.length }}">
+    <ul class="marquee-track">
+      {% for rep in [0, 1, 2, 3] %}{% for s in lista %}{% if s.imagen %}
+      <li class="marquee-item"{% if rep > 0 %} aria-hidden="true"{% endif %}>
+        {% if s.url %}<a class="sponsor-card" href="{{ s.url }}" target="_blank" rel="noopener noreferrer sponsored" data-no-router data-sponsor="{{ s.nombre }}"{% if rep > 0 %} tabindex="-1"{% endif %}{% if s.inicio %} data-inicio="{{ s.inicio }}"{% endif %}{% if s.fin %} data-fin="{{ s.fin }}"{% endif %}>
+          <img src="{{ s.imagen }}" alt="{% if rep == 0 %}{{ s.nombre }}{% endif %}" height="88" loading="lazy" decoding="async">
+        </a>{% else %}<span class="sponsor-card">
+          <img src="{{ s.imagen }}" alt="{% if rep == 0 %}{{ s.nombre }}{% endif %}" height="88" loading="lazy" decoding="async">
+        </span>{% endif %}
+      </li>
+      {% endif %}{% endfor %}{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+{% endmacro %}

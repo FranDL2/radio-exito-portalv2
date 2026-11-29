@@ -1,0 +1,26 @@
+{# Tarjeta de noticia. Tamaños: (nada) = compacta · "row" = fila con miniatura · "lead" = principal con texto sobre la imagen.
+   Importar con: {% import "components/news-card.njk" as nc with context %} #}
+{% macro articleCard(post, size) %}
+{% set cleanPreview = post.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim %}
+{% if cleanPreview.length > 180 %}{% set cleanPreview = cleanPreview | slice(0, 177) + '…' %}{% endif %}
+<a class="card{% if size %} card-{{ size }}{% endif %}" href="{{ post.url }}" data-cat="{{ post.data.categoria }}"{% if post.data.resumen %} data-preview="{{ cleanPreview }}"{% endif %}{% if post.data.imagen and size != "lead" %} data-preview-img="{{ post.data.imagen }}"{% endif %} data-reveal>
+  <div class="card-media">
+    {% if post.data.imagen %}
+      {% set anchos = [400, 800] if size != "lead" else [600, 1000, 1400] %}
+      <img src="{{ post.data.imagen }}"
+           {% set ss = post.data.imagen | srcset(anchos, site.imageCdn) %}{% if ss %}srcset="{{ ss }}" sizes="{{ '(min-width: 980px) 640px, 100vw' if size == 'lead' else '(min-width: 980px) 320px, (min-width: 600px) 50vw, 112px' }}"{% endif %}
+           alt="{{ post.data.imagenAlt or post.data.title }}" width="{{ 1000 if size == 'lead' else 640 }}" height="{{ 625 if size == 'lead' else 400 }}" {% if size == "lead" %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+    {% else %}
+      <span class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 64" width="120" height="64"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg></span>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <span class="card-tag-row">
+      {% if post.data.ultimaHora %}<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>{% endif %}
+      <span class="card-tag">{{ post.data.categoria | nombreCategoria(categorias) }}</span>
+    </span>
+    <h3>{{ post.data.title }}</h3>
+    <time class="card-date smart-date" datetime="{{ post.date | isoDate }}">{{ post.date | fechaLarga }} · {{ post.date | horaCorta }}</time>
+  </div>
+</a>
+{% endmacro %}

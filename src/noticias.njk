@@ -1,0 +1,32 @@
+---
+layout: layouts/base.njk
+permalink: "/noticias/"
+title: "Noticias"
+description: "Todas las noticias de Radio Éxito 105.1: La Cruz, Corrientes y la región."
+---
+{% import "components/news-card.njk" as nc with context %}
+{% set cats = collections.noticias | categoriasConNoticias(categorias) %}
+<section class="page-head">
+  <div class="container">
+    <h1>Noticias</h1>
+    <p class="lead">Las últimas noticias de La Cruz, Corrientes y la región, más recientes primero.</p>
+    {% if collections.noticias.length %}
+    <div class="chips" role="group" aria-label="Filtrar noticias por categoría" data-filters>
+      <a class="chip" href="/noticias/" data-filter="todas" aria-current="true">Todas <span class="chip-count">{{ collections.noticias.length }}</span></a>
+      {% for c in cats %}<a class="chip" href="/seccion/{{ c.slug }}/" data-filter="{{ c.slug }}">{{ c.nombre }} <span class="chip-count">{{ c.total }}</span></a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container list-section">
+  {% if collections.noticias.length %}
+  <p class="visually-hidden" role="status" aria-live="polite" data-filter-status></p>
+  <div class="news-grid" data-filter-grid>
+    {% for post in collections.noticias %}{{ nc.articleCard(post) }}{% endfor %}
+  </div>
+  <p class="empty-state" data-filter-empty hidden>No hay noticias en esta categoría por el momento.</p>
+  {% else %}
+  <p class="empty-state">Todavía no hay noticias publicadas. Se pueden cargar desde <a href="/admin/">/admin</a>.</p>
+  {% endif %}
+</section>

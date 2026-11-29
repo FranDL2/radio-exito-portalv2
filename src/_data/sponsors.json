@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "nombre": "La Mañana de la Éxito",
+      "imagen": "/assets/img/banners/banner-manana.jpg",
+      "posicion": "home",
+      "activo": true
+    },
+    {
+      "nombre": "El Diario de la Éxito",
+      "imagen": "/assets/img/banners/tile-diario.jpg",
+      "posicion": "home",
+      "activo": true
+    },
+    {
+      "nombre": "La Mañana de la Éxito",
+      "imagen": "/assets/img/banners/tile-manana.jpg",
+      "posicion": "home",
+      "activo": true
+    },
+    {
+      "nombre": "Radio Éxito 105.1",
+      "imagen": "/assets/img/banners/tile-mic.jpg",
+      "posicion": "home",
+      "activo": true
+    }
+  ]
+}

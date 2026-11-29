@@ -1,0 +1,30 @@
+---
+layout: layouts/base.njk
+eleventyComputed:
+  title: "{{ nombre }}"
+  description: "{{ descripcion }}"
+---
+<section class="page-head">
+  <div class="container">
+    <a class="back-link" href="/programacion.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      Programación
+    </a>
+    <h1>{{ nombre }}</h1>
+    <p class="article-meta">{{ horaInicio }} a {{ horaFin }} · {{ dias | join(", ") }}</p>
+  </div>
+</section>
+<section class="container program-page">
+  {% if foto %}<img class="article-cover" src="{{ foto }}" alt="{{ nombre }}" width="1200" height="675">{% endif %}
+  <div class="program-page-body">
+    <p class="about-lead">{{ descripcion }}</p>
+    {% if conductor %}<p><strong>Conducción:</strong> {{ conductor }}</p>{% endif %}
+    <p class="program-actions">
+      <button class="btn btn-primary" type="button" data-play-stream data-play-toggle>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span data-play-label>Escuchar {{ site.nombre }} {{ site.frecuencia }}</span>
+      </button>
+      <a class="btn btn-outline" href="/programacion.html">Ver grilla completa</a>
+    </p>
+  </div>
+</section>

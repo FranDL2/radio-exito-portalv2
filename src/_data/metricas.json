@@ -1,0 +1,9 @@
+{
+  "titulo": "La radio en números",
+  "items": [
+    { "id": "tiempo-aire", "etiqueta": "Tiempo al aire", "valor": "0", "sufijo": "", "dynamic": true, "type": "time" },
+    { "id": "online", "etiqueta": "Oyentes en línea", "valor": "0", "sufijo": "", "dynamic": true, "type": "live" },
+    { "id": "mensuales", "etiqueta": "Oyentes mensuales", "valor": "0", "sufijo": "", "dynamic": true, "type": "monthly" },
+    { "id": "programas", "etiqueta": "Programas semanales", "valor": "24", "sufijo": "", "dynamic": false }
+  ]
+}

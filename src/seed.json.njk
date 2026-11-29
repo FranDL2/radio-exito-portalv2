@@ -1,0 +1,21 @@
+---
+permalink: "/seed.json"
+eleventyExcludeFromCollections: true
+---
+{
+"categorias": {{ categorias | dump | safe }},
+"news": [
+{%- for post in collections.noticias %}
+{ "url": {{ post.url | dump | safe }}, "title": {{ post.data.title | dump | safe }}, "resumen": {{ (post.data.resumen or "") | dump | safe }}, "categoria": {{ (post.data.categoria or "") | dump | safe }}, "fecha": {{ post.date | isoDate | dump | safe }}, "destacada": {{ (post.data.destacada == true) | dump | safe }}, "ultimaHora": {{ (post.data.ultimaHora == true) | dump | safe }}, "imagen": {{ (post.data.imagen or "") | dump | safe }}, "html": {{ post.templateContent | dump | safe }} }{% if not loop.last %},{% endif %}
+{%- endfor %}
+],
+"sponsors": {{ sponsors.items | dump | safe }},
+"hero": {{ hero | dump | safe }},
+"programs": [
+{%- for p in collections.programas %}
+{ "id": {{ p.url | dump | safe }}, "nombre": {{ p.data.nombre | dump | safe }}, "dias": {{ (p.data.dias or []) | dump | safe }}, "horaInicio": {{ p.data.horaInicio | dump | safe }}, "horaFin": {{ p.data.horaFin | dump | safe }}, "conductor": {{ (p.data.conductor or "") | dump | safe }}, "descripcion": {{ (p.data.descripcion or "") | dump | safe }}, "foto": {{ (p.data.foto or "") | dump | safe }}, "url": {{ p.url | dump | safe }} }{% if not loop.last %},{% endif %}
+{%- endfor %}
+],
+"nosotros": {{ nosotros | dump | safe }},
+"stream": { "url": {{ (site.streamUrl or "") | dump | safe }} }
+}

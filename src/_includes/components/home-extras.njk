@@ -1,0 +1,87 @@
+{# Bloques de portada: métricas, testimonios (sólo si hay cargados) y preguntas frecuentes. #}
+<section class="band" aria-labelledby="stats-title">
+  <div class="container">
+    <h2 id="stats-title" class="band-title" data-stagger>{{ metricas.titulo }}</h2>
+    <ul class="stats">
+      {% for m in metricas.items %}
+      <li class="stat" data-stat-id="{{ m.id }}">
+        {% if m.id == "tiempo-aire" %}
+        <span class="stat-num tiempo-aire" data-suffix="{{ m.sufijo }}"></span>
+        {% else %}
+        <span class="stat-num" data-stat="{{ m.valor }}" data-suffix="{{ m.sufijo }}">{{ m.valor }}{{ m.sufijo }}</span>
+        {% endif %}
+        <span class="stat-label">{{ m.etiqueta }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+{% macro opinion(t) %}
+<figure class="testimonial">
+  <div class="testimonial-head">
+    {% if t.foto %}<img class="avatar" src="{{ t.foto }}" alt="" width="38" height="38" loading="lazy" decoding="async">{% else %}<span class="avatar" aria-hidden="true">{{ t.nombre | iniciales }}</span>{% endif %}
+    <figcaption><strong>{{ t.nombre }}</strong>{% if t.detalle %}<span>{{ t.detalle }}</span>{% endif %}</figcaption>
+  </div>
+  <span class="stars"><span class="visually-hidden">{{ t.calificacion or 5 }} de 5 estrellas</span><span aria-hidden="true">{% for i in range(0, (t.calificacion or 5)) %}★{% endfor %}</span></span>
+  <blockquote><p>{{ t.texto }}</p></blockquote>
+</figure>
+{% endmacro %}
+
+<section class="band" id="resenas" aria-labelledby="testi-title">
+  <div class="container">
+    <h2 id="testi-title" class="band-title" data-stagger>{{ testimonios.titulo }}</h2>
+    {% if testimonios.subtitulo %}<p class="band-sub">{{ testimonios.subtitulo }}</p>{% endif %}
+    <div data-testi>
+      {% if testimonios.items.length >= 6 %}
+      <div class="testi-cols">
+        {% for c in [0, 1, 2] %}<div class="testi-col">{% for rep in [0, 1] %}<div{% if rep == 1 %} aria-hidden="true"{% endif %}>{% for t in testimonios.items %}{% if loop.index0 % 3 == c %}{{ opinion(t) }}{% endif %}{% endfor %}</div>{% endfor %}</div>{% endfor %}
+      </div>
+      {% elif testimonios.items.length %}
+      <div class="testimonials">{% for t in testimonios.items %}{{ opinion(t) }}{% endfor %}</div>
+      {% else %}
+      <p class="empty-state">Todavía no hay mensajes publicados. ¡Sé el primero en dejar el tuyo!</p>
+      {% endif %}
+    </div>
+
+    <div class="review-cta">
+      <button class="btn btn-primary" type="button" id="review-btn" data-expand aria-expanded="false" aria-controls="review-wrap">Dejá tu mensaje o reseña para la radio</button>
+    </div>
+    <div class="expand" id="review-wrap" role="region" aria-labelledby="review-btn">
+      <div class="expand-inner">
+        <form class="review-form" data-review-form action="/api/resenas" method="post" novalidate>
+          <p class="review-note">Tu mensaje se publica después de que lo revise el equipo de la radio.</p>
+          <div class="review-grid">
+            <div class="form-field"><label for="rv-nombre">Nombre</label><input id="rv-nombre" name="nombre" type="text" maxlength="60" required autocomplete="given-name"></div>
+            <div class="form-field"><label for="rv-lugar">Barrio / Localidad</label><input id="rv-lugar" name="lugar" type="text" maxlength="60" required></div>
+          </div>
+          <fieldset class="form-field stars-field"><legend>Estrellas</legend>
+            <div class="stars-input">
+              {% for n in [5, 4, 3, 2, 1] %}<input type="radio" id="rv-s{{ n }}" name="estrellas" value="{{ n }}"><label for="rv-s{{ n }}" title="{{ n }} de 5"><span aria-hidden="true">★</span><span class="visually-hidden">{{ n }} de 5 estrellas</span></label>{% endfor %}
+            </div>
+          </fieldset>
+          <div class="form-field"><label for="rv-mensaje">Mensaje</label><textarea id="rv-mensaje" name="mensaje" maxlength="600" required placeholder="Contanos qué opinás de la radio"></textarea></div>
+          <div class="visually-hidden" aria-hidden="true"><label>No completar este campo<input name="web" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn btn-primary" type="submit">Enviar mensaje</button>
+          <p class="form-status" role="status" aria-live="polite" data-review-status></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if faq.items.length %}
+<section class="band" aria-labelledby="faq-title">
+  <div class="container faq-wrap">
+    <h2 id="faq-title" class="band-title" data-stagger>{{ faq.titulo }}</h2>
+    <ul class="faq" data-expand-single>
+      {% for q in faq.items %}
+      <li class="faq-item">
+        <h3><button class="faq-q" type="button" id="faq-q-{{ loop.index0 }}" data-expand aria-expanded="false" aria-controls="faq-a-{{ loop.index0 }}"><span class="faq-sign" aria-hidden="true"></span><span>{{ q.pregunta }}</span></button></h3>
+        <div class="expand" id="faq-a-{{ loop.index0 }}" role="region" aria-labelledby="faq-q-{{ loop.index0 }}"><div class="expand-inner"><p class="faq-a">{{ q.respuesta }}</p></div></div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}

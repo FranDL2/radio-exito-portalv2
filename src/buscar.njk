@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+permalink: "/buscar.html"
+title: "Buscar"
+description: "Buscá noticias, programas y secciones de Radio Éxito 105.1."
+noindex: true
+---
+<section class="page-head">
+  <div class="container">
+    <h1>Buscar</h1>
+    <p class="lead">Buscá por título, contenido, categoría, programa o sección.</p>
+    <form id="search-form" role="search" class="search-form">
+      <label for="search-input" class="visually-hidden">Buscar en el sitio</label>
+      <input type="search" id="search-input" name="q" placeholder="Ej: economía, Paso de los Libres, sábado…" autocomplete="off">
+      <button class="btn btn-primary" type="submit">Buscar</button>
+    </form>
+  </div>
+</section>
+<section class="container list-section">
+  <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+  <ul id="search-results" class="search-results"></ul>
+</section>

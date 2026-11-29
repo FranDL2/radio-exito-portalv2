@@ -1,0 +1,143 @@
+---
+permalink: "/nosotros.html"
+layout: layouts/base.njk
+title: "Nosotros"
+description: "Conocé a Radio Éxito 105.1: radio y portal de noticias de La Cruz, Corrientes."
+---
+{% set etapas = historia.etapas %}
+{% set fotos = galeria.fotos %}
+<section class="page-head">
+  <div class="container">
+    <h1>Nosotros</h1>
+    <p class="lead">Conocé la radio, su historia y lo que nos mueve.</p>
+  </div>
+</section>
+
+<section class="container about">
+  <div class="about-list" data-expand-single>
+
+    <article class="about-card" id="quienes-somos">
+      <h2 class="about-heading">
+        <button class="about-head" type="button" id="about-quienes-btn" data-expand aria-expanded="false" aria-controls="about-quienes">
+          <span class="about-title" data-nos="titulo">{{ nosotros.titulo }}</span>
+          <span class="about-sum" data-nos="resumen">{{ nosotros.resumen }}</span>
+          <span class="expand-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="expand" id="about-quienes" role="region" aria-labelledby="about-quienes-btn">
+        <div class="expand-inner">
+          <div class="about-body about-split">
+            <div>
+              <p class="about-lead" data-nos="intro">{{ nosotros.intro }}</p>
+              <ul class="link-list">
+                <li><a href="/equipo.html">Conocé a nuestro equipo <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><a href="/programacion.html">Ver programación <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><a href="/publicidad.html">Anunciá con nosotros <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><a href="/contacto.html">Contacto <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+              </ul>
+            </div>
+            <div>
+              <dl class="facts">
+                <div><dt>Frecuencia</dt><dd>FM {{ site.frecuencia }} MHz</dd></div>
+                <div><dt>Localidad</dt><dd>{{ contacto.direccion }}</dd></div>
+                <div><dt>Alcance</dt><dd>Transmisión FM local y streaming en vivo para todo el mundo a través de este sitio.</dd></div>
+              </dl>
+              {% include "components/social-links.njk" %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="about-card" id="historia">
+      <h2 class="about-heading">
+        <button class="about-head" type="button" id="about-historia-btn" data-expand aria-expanded="false" aria-controls="about-historia">
+          <span class="about-title" data-nos="historiaTitulo">{{ nosotros.historiaTitulo }}</span>
+          <span class="about-sum" data-nos="historiaResumen">{{ nosotros.historiaResumen }}</span>
+          <span class="expand-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="expand" id="about-historia" role="region" aria-labelledby="about-historia-btn">
+        <div class="expand-inner">
+          <div class="about-body">
+            {% if etapas.length %}
+            <ol class="timeline">
+              {% for e in etapas %}
+              <li class="tl-item" data-reveal>
+                <span class="tl-year">{{ e.anio }}</span>
+                <div class="tl-card">
+                  {% if e.imagen %}<img class="tl-img" src="{{ e.imagen }}" alt="{{ e.imagenAlt or e.titulo }}" width="1000" height="560" loading="lazy" decoding="async">{% endif %}
+                  <h3>{{ e.titulo }}</h3>
+                  {% if e.descripcion %}<p>{{ e.descripcion }}</p>{% endif %}
+                </div>
+              </li>
+              {% endfor %}
+            </ol>
+            {% else %}
+            <div class="about-empty"><svg class="bars" viewBox="0 0 120 64" width="96" height="52" aria-hidden="true"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg><p data-nos="historiaVacia">{{ nosotros.historiaVacia }}</p></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="about-card" id="recorrido">
+      <h2 class="about-heading">
+        <button class="about-head" type="button" id="about-recorrido-btn" data-expand aria-expanded="false" aria-controls="about-recorrido">
+          <span class="about-title" data-nos="recorridoTitulo">{{ nosotros.recorridoTitulo }}</span>
+          <span class="about-sum" data-nos="recorridoResumen">{{ nosotros.recorridoResumen }}</span>
+          <span class="expand-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="expand" id="about-recorrido" role="region" aria-labelledby="about-recorrido-btn">
+        <div class="expand-inner">
+          <div class="about-body">
+            {% if fotos.length %}
+            <div class="gallery" data-gallery>
+              <div class="gallery-track" tabindex="0" role="group" aria-label="Fotos de la trayectoria de la radio">
+                {% for f in fotos %}
+                <figure class="gallery-slide">
+                  <button class="gallery-open" type="button" data-lb-src="{{ f.imagen }}" data-lb-alt="{{ f.imagenAlt or f.titulo or 'Foto de la trayectoria de la radio' }}" data-lb-title="{{ f.titulo }}" data-lb-date="{{ f.fecha }}" data-lb-desc="{{ f.descripcion }}" aria-label="Ampliar foto{% if f.titulo %}: {{ f.titulo }}{% endif %}">
+                    <img src="{{ f.imagen }}" alt="{{ f.imagenAlt or f.titulo or 'Foto de la trayectoria de la radio' }}" width="900" height="675" loading="lazy" decoding="async">
+                  </button>
+                  {% if f.titulo or f.fecha %}<figcaption>{% if f.titulo %}<strong>{{ f.titulo }}</strong>{% endif %}{% if f.fecha %}<span>{{ f.fecha }}</span>{% endif %}</figcaption>{% endif %}
+                </figure>
+                {% endfor %}
+              </div>
+              <div class="gallery-controls">
+                <span class="gallery-count" aria-live="polite" data-gallery-count></span>
+                <div class="gallery-btns">
+                  <button class="round-btn" type="button" data-gallery-prev aria-label="Fotos anteriores"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                  <button class="round-btn" type="button" data-gallery-next aria-label="Fotos siguientes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="about-empty"><svg class="bars" viewBox="0 0 120 64" width="96" height="52" aria-hidden="true"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg><p data-nos="recorridoVacio">{{ nosotros.recorridoVacio }}</p></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="about-card" id="mision">
+      <h2 class="about-heading">
+        <button class="about-head" type="button" id="about-mision-btn" data-expand aria-expanded="false" aria-controls="about-mision">
+          <span class="about-title">Misión y compromiso</span>
+          <span class="about-sum" data-nos="misionResumen">{{ nosotros.misionResumen }}</span>
+          <span class="expand-icon" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="expand" id="about-mision" role="region" aria-labelledby="about-mision-btn">
+        <div class="expand-inner">
+          <div class="about-body pillars">
+            <div class="pillar"><h3 data-nos="misionTitulo">{{ nosotros.misionTitulo }}</h3><p data-nos="misionTexto">{{ nosotros.misionTexto }}</p></div>
+            {% if nosotros.visionTexto %}<div class="pillar"><h3>{{ nosotros.visionTitulo or "Nuestra visión" }}</h3><p data-nos="visionTexto">{{ nosotros.visionTexto }}</p></div>{% endif %}
+            <div class="pillar"><h3 data-nos="compromisoTitulo">{{ nosotros.compromisoTitulo }}</h3><p data-nos="compromisoTexto">{{ nosotros.compromisoTexto }}</p></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
