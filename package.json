@@ -9,7 +9,8 @@
     "dev:api": "node scripts/dev-server.js"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^2.0.1"
+    "@11ty/eleventy": "^2.0.1",
+    "playwright": "^1.65.1"
   },
   "engines": {
     "node": ">=18"

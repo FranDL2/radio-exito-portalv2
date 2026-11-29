@@ -211,6 +211,8 @@ module.exports = function (eleventyConfig) {
     return palabras.slice(0, 2).map((w) => w.charAt(0)).join("").toUpperCase();
   });
 
+  eleventyConfig.addGlobalData("sponsors", require("./src/_data/sponsors.json"));
+
   return {
     dir: {
       input: "src",

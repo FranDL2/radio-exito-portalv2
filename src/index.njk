@@ -3,8 +3,9 @@ layout: layouts/base.njk
 title: ""
 ---
 {% import "components/news-card.njk" as m %}
-{% import "components/sponsor-strip.njk" as ss %}
+{% import "components/sponsor-strip.njk" as ss with context %}
 {% set portadaNoticias = collections.noticias | portada %}
+{% set destacadas = (collections.noticias | destacadas) | limitar(3) %}
 
 <section class="hero">
   <div class="container hero-grid">
@@ -25,21 +26,24 @@ title: ""
   </div>
 </section>
 
-{% if portadaNoticias.lead %}
+{% if destacadas.length %}
 <div class="container">
   <div class="section-bar">
-    <h2>Destacadas</h2>
+    <h2>Noticias Destacadas</h2>
   </div>
-  <div class="featured-row" data-reveal>
-    {{ m.articleCard(portadaNoticias.lead, "row") }}
-    {% for post in portadaNoticias.resto | limitar(2) %}{{ m.articleCard(post, "row") }}{% endfor %}
+  <div class="featured-grid-3" id="featured-news-grid" data-reveal>
+    {% for post in destacadas %}
+      {{ m.articleCard(post, "row") }}
+    {% endfor %}
   </div>
 </div>
 {% endif %}
 
-{{ ss.sponsorStrip("home") }}
+<div id="sponsors-section">
+  {{ ss.sponsorStrip("home") }}
+</div>
 
-<div class="container portal-layout">
+<div class="container portal-layout" id="latest-coverage">
   <div class="portal-main">
     {% if portadaNoticias.lead %}
       <div class="section-bar">
