@@ -63,39 +63,62 @@
     pending.forEach(function (el) { stIO.observe(el); });
   }
 
-  /* --- Palabra que gira (flip-fade-text) ---------------------------------------- */
+  /* --- Palabra que gira (flip-fade-text) / Eslogan fade-slide loop ---------------- */
   function initFlip() {
     document.querySelectorAll("[data-flip]").forEach(function (el) {
       if (el.__flip) return; el.__flip = true;
       var words = el.getAttribute("data-flip").split("|");
-      if (reduced() || words.length < 2) return;
-      el.textContent = "";
-      var spans = words.map(function (w, wi) {
-        var s = document.createElement("span"); s.className = "flip-w"; s.setAttribute("aria-hidden", "true");
-        w.split("").forEach(function (ch) { var l = document.createElement("span"); l.className = "flip-l"; l.textContent = ch; s.appendChild(l); });
-        if (wi) s.style.visibility = "hidden";
-        el.appendChild(s); return s;
-      });
-      var IN = [{ transform: "rotateX(90deg) translateY(20px)", opacity: 0, filter: "blur(8px)" }, { transform: "none", opacity: 1, filter: "blur(0px)" }];
-      var OUT = [{ transform: "none", opacity: 1, filter: "blur(0px)" }, { transform: "rotateX(-90deg) translateY(-20px)", opacity: 0, filter: "blur(8px)" }];
-      function run(w, kf, dur, step, ease) {
-        return Promise.all(Array.prototype.map.call(w.children, function (l, i) {
-          return l.animate(kf, { duration: dur, delay: i * step, easing: ease, fill: "both" }).finished;
-        }));
+      if (reduced()) return;
+      if (words.length >= 2) {
+        /* Modo flip original: rota entre varias palabras */
+        el.textContent = "";
+        var spans = words.map(function (w, wi) {
+          var s = document.createElement("span"); s.className = "flip-w"; s.setAttribute("aria-hidden", "true");
+          w.split("").forEach(function (ch) { var l = document.createElement("span"); l.className = "flip-l"; l.textContent = ch; s.appendChild(l); });
+          if (wi) s.style.visibility = "hidden";
+          el.appendChild(s); return s;
+        });
+        var IN = [{ transform: "rotateX(90deg) translateY(20px)", opacity: 0, filter: "blur(8px)" }, { transform: "none", opacity: 1, filter: "blur(0px)" }];
+        var OUT = [{ transform: "none", opacity: 1, filter: "blur(0px)" }, { transform: "rotateX(-90deg) translateY(-20px)", opacity: 0, filter: "blur(8px)" }];
+        function run(w, kf, dur, step, ease) {
+          return Promise.all(Array.prototype.map.call(w.children, function (l, i) {
+            return l.animate(kf, { duration: dur, delay: i * step, easing: ease, fill: "both" }).finished;
+          }));
+        }
+        var cur = 0;
+        function tick() {
+          if (!el.isConnected) return;
+          if (document.hidden) { setTimeout(tick, 600); return; }
+          var out = spans[cur], nx = (cur + 1) % spans.length;
+          run(out, OUT, 400, 50, "ease-in").then(function () {
+            out.style.visibility = "hidden";
+            Array.prototype.forEach.call(out.children, function (l) { l.getAnimations().forEach(function (an) { an.cancel(); }); });
+            spans[nx].style.visibility = "visible"; cur = nx;
+            return run(spans[nx], IN, 600, 70, "cubic-bezier(0.2, 0.65, 0.3, 0.9)");
+          }).then(function () { setTimeout(tick, 2500); });
+        }
+        setTimeout(tick, 2500);
+      } else {
+        /* Modo eslogan único: fade + slide sutil en bucle (sin rotar palabras) */
+        var text = words[0];
+        el.textContent = "";
+        var s = document.createElement("span");
+        s.className = "flip-w";
+        s.setAttribute("aria-hidden", "true");
+        s.textContent = text;
+        el.appendChild(s);
+        function loop() {
+          if (!el.isConnected) return;
+          if (document.hidden) { setTimeout(loop, 600); return; }
+          s.animate([
+            { opacity: 1, transform: "translateY(0)", filter: "blur(0)" },
+            { opacity: 0.35, transform: "translateY(-6px)", filter: "blur(4px)" },
+            { opacity: 1, transform: "translateY(0)", filter: "blur(0)" }
+          ], { duration: 3500, easing: "cubic-bezier(0.2, 0.65, 0.3, 0.9)", fill: "forwards" }).finished
+            .then(function () { setTimeout(loop, 500); });
+        }
+        loop();
       }
-      var cur = 0;
-      function tick() {
-        if (!el.isConnected) return;
-        if (document.hidden) { setTimeout(tick, 600); return; }
-        var out = spans[cur], nx = (cur + 1) % spans.length;
-        run(out, OUT, 400, 50, "ease-in").then(function () {
-          out.style.visibility = "hidden";
-          Array.prototype.forEach.call(out.children, function (l) { l.getAnimations().forEach(function (an) { an.cancel(); }); });
-          spans[nx].style.visibility = "visible"; cur = nx;
-          return run(spans[nx], IN, 600, 70, "cubic-bezier(0.2, 0.65, 0.3, 0.9)");
-        }).then(function () { setTimeout(tick, 2500); });
-      }
-      setTimeout(tick, 2500);
     });
   }
 

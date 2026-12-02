@@ -451,15 +451,12 @@ html.menu-open .menu-links > li, html.menu-open .menu-more, html.menu-open .menu
 }
 
 /* 7. HERO, DIAL Y "AL AIRE" -------------------------------------------------------- */
-.hero { padding: clamp(26px, 5vw, 60px) 0 clamp(22px, 3vw, 36px); border-bottom: 1px solid var(--line); }
+.hero { padding-block: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
 @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; gap: 26px; } }
 .hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
-.hero-status { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 0.9rem; font-weight: 600; color: var(--text); }
-.hero-title { font-size: clamp(2.7rem, 7.4vw, 5.6rem); line-height: 0.94; letter-spacing: -0.04em; font-weight: 800; margin: 0 0 20px; }
-.hero-tagline { font-size: clamp(1.02rem, 1.7vw, 1.2rem); max-width: 34em; margin: 0 0 28px; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-@media (max-width: 479px) { .hero-actions { width: 100%; flex-direction: column; } .hero-actions .btn { width: 100%; } }
+.hero-title { font-size: clamp(2.7rem, 7.4vw, 5.6rem); line-height: 0.94; letter-spacing: -0.04em; font-weight: 800; margin: 0 0 0.4rem; }
+.hero-slogan { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 2vw, 1.4rem); color: #F97316; letter-spacing: -0.01em; margin: 0; }
 
 .dial {
   --p: 1;
@@ -1260,6 +1257,15 @@ html.sheet-open { overflow: hidden; }
 .live-pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #F97316; animation: pulse 1.5s ease-in-out infinite; margin-left: 4px; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
 @media (prefers-reduced-motion: reduce) { .live-pulse { animation: none; opacity: 1; } }
+
+/* Animación suave para "El valor de la palabra" */
+@keyframes pulseSubtlePhrase {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.25; transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-slogan .flip { animation: none; opacity: 1; } }
+.hero-slogan .flip { animation: pulseSubtlePhrase 4.5s ease-in-out infinite; color: #F97316; }
+
 .band-sub { margin: -12px 0 clamp(22px, 3vw, 34px); }
 .testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .testi-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; height: min(540px, 72vh); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
@@ -1332,16 +1338,50 @@ html.sheet-open { overflow: hidden; }
 }
 @media (max-width: 980px) { .asymmetric-grid { grid-template-columns: 1fr; } }
 
-/* Lead story (Col 1 - 2fr): imagen 16:9 arriba, título grande + hora, sin copete */
-.lead-story { display: flex; flex-direction: column; }
-.lead-media { aspect-ratio: 16/9; border-radius: var(--r-l); overflow: hidden; background: var(--surface-2); }
-.lead-media img { width: 100%; height: 100%; object-fit: cover; }
-.lead-content { padding-top: 0.75rem; }
-.lead-content .card-tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0.5rem; }
-.lead-content .tag-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--live); color: #fff; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-.lead-content .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.5s ease-in-out infinite; }
-.lead-content h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.15; margin: 0.25rem 0 0.5rem; font-weight: 800; }
-.lead-content .smart-date { font-size: 0.9rem; color: var(--muted); }
+/* Lead story (Col 1 - 2fr): Tarjeta unificada - imagen 16:9 arriba, título grande + hora pegados, sin hueco */
+.lead-story { }
+.card-lead {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+  min-height: 0;
+}
+.card-lead .lead-media {
+  aspect-ratio: 16/9;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+.card-lead .lead-media img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+.card-lead .lead-content {
+  padding: 0.75rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.card-lead .card-tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.card-lead .tag-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--live); color: #fff; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+.card-lead .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.5s ease-in-out infinite; }
+.card-lead h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.15; margin: 0; font-weight: 800; color: var(--text); }
+.card-lead .smart-date { font-size: 0.9rem; color: var(--muted); margin-top: auto; }
+@media (hover: hover) {
+  .card-lead:hover { border-color: var(--line-strong); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.15); }
+  .card-lead:hover .lead-media img { transform: scale(1.03); }
+  .card-lead:hover h2 { color: var(--accent-text); }
+}
 
 /* Stacked stories (Col 2 - 1fr): 2 tarjetas verticales, imagen 16:9 + badge + título + hora */
 .stacked-stories { display: flex; flex-direction: column; gap: 1rem; }

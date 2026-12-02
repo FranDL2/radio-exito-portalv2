@@ -10,10 +10,8 @@ title: ""
 <section class="hero">
   <div class="container hero-grid">
     <div class="hero-copy">
-      <p class="hero-status"><span class="live-dot" aria-hidden="true"></span>En vivo desde La Cruz, Corrientes</p>
-      <h1 class="hero-title" data-stagger style="white-space: nowrap;">{{ site.nombre }} {{ site.frecuencia }}</h1>
-      <p class="hero-tagline" data-stagger data-sd="350">La radio de La Cruz. El valor de la palabra, las 24 horas, para toda la región.</p>
-      <p class="hero-flip"><span class="visually-hidden">Tu radio de música, información y servicio</span><span aria-hidden="true">Tu radio de <span class="flip" data-flip="música|información|servicio">música</span></span></p>
+      <h1 class="hero-title" data-stagger style="white-space: nowrap;">{{ site.nombre }}</h1>
+      <p class="hero-slogan" data-stagger data-sd="350"><span class="flip" data-flip="El valor de la palabra">El valor de la palabra</span></p>
     </div>
     <div class="hero-dial">{% include "components/dial.njk" %}</div>
   </div>
@@ -21,27 +19,29 @@ title: ""
 
 <div class="container">
   <div class="asymmetric-grid" id="asymmetric-grid" data-reveal>
-    <!-- Col 1 (2fr): Noticia principal Última Hora -->
+    <!-- Col 1 (2fr): Noticia principal Última Hora - Tarjeta unificada sin hueco -->
     <article class="lead-story">
-      <div class="lead-media">
-        {% if portadaNoticias.lead and portadaNoticias.lead.data.imagen %}
-        <img src="{{ portadaNoticias.lead.data.imagen }}" alt="{{ portadaNoticias.lead.data.imagenAlt or portadaNoticias.lead.data.title }}" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
-        {% else %}
-        <span class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 64" width="120" height="64"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg></span>
-        {% endif %}
-      </div>
-      <div class="lead-content">
-        {% if portadaNoticias.lead %}
-        <span class="card-tag-row">
-          {% if portadaNoticias.lead.data.ultimaHora %}<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>{% endif %}
-          <span class="card-tag">{{ portadaNoticias.lead.data.categoria | nombreCategoria(categorias) }}</span>
-        </span>
-        <h2>{{ portadaNoticias.lead.data.title }}</h2>
-        <time class="smart-date" datetime="{{ portadaNoticias.lead.date | isoDate }}">{{ portadaNoticias.lead.date | fechaLarga }} · {{ portadaNoticias.lead.date | horaCorta }}</time>
-        {% else %}
-        <p class="empty-state">Sin noticias disponibles</p>
-        {% endif %}
-      </div>
+      {% if portadaNoticias.lead %}
+      <a class="card card-lead news-card-hover" href="{{ portadaNoticias.lead.url }}" data-cat="{{ portadaNoticias.lead.data.categoria }}" {% if portadaNoticias.lead.data.resumen %}data-preview="{{ portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim | slice(0, 177) + '…' if (portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim).length > 180 else (portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim) }}"{% endif %} {% if portadaNoticias.lead.data.imagen %}data-preview-img="{{ portadaNoticias.lead.data.imagen }}"{% endif %} data-reveal>
+        <div class="lead-media">
+          {% if portadaNoticias.lead.data.imagen %}
+          <img src="{{ portadaNoticias.lead.data.imagen }}" alt="{{ portadaNoticias.lead.data.imagenAlt or portadaNoticias.lead.data.title }}" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
+          {% else %}
+          <span class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 64" width="120" height="64"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg></span>
+          {% endif %}
+        </div>
+        <div class="lead-content">
+          <span class="card-tag-row">
+            {% if portadaNoticias.lead.data.ultimaHora %}<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>{% endif %}
+            <span class="card-tag">{{ portadaNoticias.lead.data.categoria | nombreCategoria(categorias) }}</span>
+          </span>
+          <h2>{{ portadaNoticias.lead.data.title }}</h2>
+          <time class="smart-date" datetime="{{ portadaNoticias.lead.date | isoDate }}">{{ portadaNoticias.lead.date | fechaLarga }} · {{ portadaNoticias.lead.date | horaCorta }}</time>
+        </div>
+      </a>
+      {% else %}
+      <p class="empty-state">Sin noticias disponibles</p>
+      {% endif %}
     </article>
 
     <!-- Col 2 (1fr): 2 noticias apiladas -->

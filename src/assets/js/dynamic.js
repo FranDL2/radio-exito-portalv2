@@ -38,20 +38,21 @@
       var rest = list.filter(function (n) { return n !== lead; });
       var stacked = rest.slice(0, 2);
 
-      // Col 1: Lead story
+      // Col 1: Lead story (tarjeta unificada sin hueco)
       var leadStory = asym.querySelector(".lead-story");
       if (leadStory) {
-        var leadMedia = leadStory.querySelector(".lead-media");
-        var leadContent = leadStory.querySelector(".lead-content");
-        if (leadMedia) {
-          leadMedia.innerHTML = lead.imagen ? '<img src="' + esc(lead.imagen) + '" alt="' + esc(lead.title) + '" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">' : PLACEHOLDER;
-        }
-        if (leadContent) {
-          var tagRow = '<span class="card-tag-row">';
-          if (lead.ultimaHora) tagRow += '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>';
-          tagRow += '<span class="card-tag">' + esc(catName(lead.categoria)) + '</span></span>';
-          leadContent.innerHTML = tagRow + '<h2>' + esc(lead.title) + '</h2>' + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>';
-        }
+        var preview = lead.resumen ? ' data-preview="' + esc(cleanPreview(lead.resumen)) + '"' : "";
+        var previewImg = lead.imagen ? ' data-preview-img="' + esc(lead.imagen) + '"' : "";
+        var tagRow = '<span class="card-tag-row">';
+        if (lead.ultimaHora) tagRow += '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>';
+        tagRow += '<span class="card-tag">' + esc(catName(lead.categoria)) + '</span></span>';
+        var imgHtml = lead.imagen ? '<img src="' + esc(lead.imagen) + '" alt="' + esc(lead.title) + '" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">' : PLACEHOLDER;
+        leadStory.innerHTML = '<a class="card card-lead news-card-hover" href="' + esc(lead.url) + '" data-cat="' + esc(lead.categoria) + '"' + preview + previewImg + ' data-reveal>' +
+          '<div class="lead-media">' + imgHtml + '</div>' +
+          '<div class="lead-content">' +
+            tagRow + '<h2>' + esc(lead.title) + '</h2>' + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>' +
+          '</div>' +
+          '</a>';
       }
 
       // Col 2: 2 stacked stories
@@ -59,10 +60,12 @@
       if (stackedContainer && stacked.length >= 1) {
         stackedContainer.innerHTML = stacked.map(function (n) {
           var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="400" height="225" loading="lazy" decoding="async">' : PLACEHOLDER;
-          return '<article class="stacked-story" data-reveal>' +
+          var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
+          var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
+          return '<a class="card card-stacked" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
             '<div class="stacked-media">' + img + '<span class="card-tag-row"><span class="card-tag">' + esc(catName(n.categoria)) + '</span></span></div>' +
             '<div class="stacked-content"><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></div>' +
-            '</article>';
+            '</a>';
         }).join("");
       }
     }

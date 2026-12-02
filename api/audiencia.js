@@ -36,11 +36,26 @@ async function registerSession(sessionId) {
   return { ok: true };
 }
 
-async function incrementMonthly() {
-  const key = getMonthKey();
-  const current = (await store.get(key)) || 0;
-  await store.set(key, current + 1);
-  return current + 1;
+async function incrementMonthly(req) {
+  const monthKey = getMonthKey();
+  // Extraer IP real del cliente
+  const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim()
+    || req.headers["x-real-ip"]
+    || "unknown";
+  // Hash simple de IP + mes para deduplicación
+  const hash = Buffer.from(ip + ":" + monthKey).toString("base64url").slice(0, 32);
+  const setKey = monthKey + ":ips";
+
+  // Usar KV set: sadd solo incrementa si es nuevo
+  const added = await store.sadd(setKey, hash);
+  if (added) {
+    // Solo incrementar contador si la IP es nueva este mes
+    const current = (await store.get(monthKey)) || 0;
+    await store.set(monthKey, current + 1);
+    return current + 1;
+  }
+  // IP ya registrada este mes, devolver contador actual
+  return (await store.get(monthKey)) || 0;
 }
 
 async function getMonthly() {
@@ -67,7 +82,7 @@ module.exports = async (req, res) => {
         return res.status(200).json({ ok: true, online });
       }
       if (action === "visit") {
-        const monthly = await incrementMonthly();
+        const monthly = await incrementMonthly(req);
         return res.status(200).json({ ok: true, monthly });
       }
       return res.status(400).json({ error: "Acción inválida" });
