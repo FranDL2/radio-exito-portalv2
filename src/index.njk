@@ -11,80 +11,87 @@ title: ""
   <div class="container hero-grid">
     <div class="hero-copy">
       <p class="hero-status"><span class="live-dot" aria-hidden="true"></span>En vivo desde La Cruz, Corrientes</p>
-      <h1 class="hero-title" data-stagger>{{ site.nombre }} {{ site.frecuencia }}</h1>
+      <h1 class="hero-title" data-stagger style="white-space: nowrap;">{{ site.nombre }} {{ site.frecuencia }}</h1>
       <p class="hero-tagline" data-stagger data-sd="350">La radio de La Cruz. El valor de la palabra, las 24 horas, para toda la región.</p>
       <p class="hero-flip"><span class="visually-hidden">Tu radio de música, información y servicio</span><span aria-hidden="true">Tu radio de <span class="flip" data-flip="música|información|servicio">música</span></span></p>
-      <div class="hero-actions">
-        <button class="btn btn-primary btn-lg btn-metal" type="button" data-play-stream data-play-toggle>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          <span data-play-label>Escuchar ahora</span>
-        </button>
-        <a class="btn btn-ghost btn-lg" href="/programacion.html">Ver programación <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
     </div>
     <div class="hero-dial">{% include "components/dial.njk" %}</div>
   </div>
 </section>
 
-{% if destacadas.length %}
 <div class="container">
-  <div class="section-bar">
-    <h2>Noticias Destacadas</h2>
-  </div>
-  <div class="featured-grid-3" id="featured-news-grid" data-reveal>
-    {% for post in destacadas %}
-      {{ m.articleCard(post, "row") }}
-    {% endfor %}
+  <div class="asymmetric-grid" id="asymmetric-grid" data-reveal>
+    <!-- Col 1 (2fr): Noticia principal Última Hora -->
+    <article class="lead-story">
+      <div class="lead-media">
+        {% if portadaNoticias.lead and portadaNoticias.lead.data.imagen %}
+        <img src="{{ portadaNoticias.lead.data.imagen }}" alt="{{ portadaNoticias.lead.data.imagenAlt or portadaNoticias.lead.data.title }}" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
+        {% else %}
+        <span class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 64" width="120" height="64"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg></span>
+        {% endif %}
+      </div>
+      <div class="lead-content">
+        {% if portadaNoticias.lead %}
+        <span class="card-tag-row">
+          {% if portadaNoticias.lead.data.ultimaHora %}<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>{% endif %}
+          <span class="card-tag">{{ portadaNoticias.lead.data.categoria | nombreCategoria(categorias) }}</span>
+        </span>
+        <h2>{{ portadaNoticias.lead.data.title }}</h2>
+        <time class="smart-date" datetime="{{ portadaNoticias.lead.date | isoDate }}">{{ portadaNoticias.lead.date | fechaLarga }} · {{ portadaNoticias.lead.date | horaCorta }}</time>
+        {% else %}
+        <p class="empty-state">Sin noticias disponibles</p>
+        {% endif %}
+      </div>
+    </article>
+
+    <!-- Col 2 (1fr): 2 noticias apiladas -->
+    <div class="stacked-stories">
+      {% if portadaNoticias.resto.length >= 2 %}
+        {% for post in portadaNoticias.resto | limitar(2) %}
+        <article class="stacked-story" data-reveal>
+          <div class="stacked-media">
+            {% if post.data.imagen %}
+            <img src="{{ post.data.imagen }}" alt="{{ post.data.imagenAlt or post.data.title }}" width="400" height="225" loading="lazy" decoding="async">
+            {% else %}
+            <span class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 64" width="120" height="64"><rect x="10" y="22" width="12" height="22" rx="6"/><rect x="31" y="12" width="12" height="40" rx="6"/><rect x="52" y="2" width="12" height="60" rx="6" class="hi"/><rect x="73" y="14" width="12" height="36" rx="6"/><rect x="94" y="24" width="12" height="18" rx="6"/></svg></span>
+            {% endif %}
+            <span class="card-tag-row">
+              <span class="card-tag">{{ post.data.categoria | nombreCategoria(categorias) }}</span>
+            </span>
+          </div>
+          <div class="stacked-content">
+            <h3>{{ post.data.title }}</h3>
+            <time class="smart-date" datetime="{{ post.date | isoDate }}">{{ post.date | fechaLarga }} · {{ post.date | horaCorta }}</time>
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">Sin más noticias</p>
+      {% endif %}
+    </div>
+
+    <!-- Col 3 (1fr): El tiempo + Cotización dólar -->
+    <aside class="widgets-column">
+      {% include "components/weather.njk" %}
+      {% include "components/dollar.njk" %}
+    </aside>
   </div>
 </div>
-{% endif %}
 
+<!-- Cinta de Auspiciantes (en el medio, debajo de la grilla de 3 columnas) -->
 <div id="sponsors-section">
   {{ ss.sponsorStrip("home") }}
 </div>
 
-<div class="container portal-layout" id="latest-coverage">
-  <div class="portal-main">
-    {% if portadaNoticias.lead %}
-      <div class="section-bar">
-        <div>
-          <h2>Últimas coberturas</h2>
-          <p class="section-sub">Actualizaciones periódicas de las {{ categorias.length }} secciones regionales</p>
-        </div>
-        <a class="link-arrow" href="/noticias/">Explorar archivo <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <div class="featured-grid">
-        {{ m.articleCard(portadaNoticias.lead, "lead") }}
-      </div>
-
-      {% if portadaNoticias.resto.length > 2 %}
-      <div class="section-bar">
-        <h2>Más noticias</h2>
-        <a class="link-arrow" href="/noticias/">Ver todas <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <div class="news-grid">
-        {% for post in portadaNoticias.resto %}
-          {% if loop.index0 >= 2 %}{{ m.articleCard(post) }}{% endif %}
-        {% endfor %}
-      </div>
-      {% endif %}
-    {% else %}
-      <p class="empty-state">Todavía no hay noticias publicadas. Entrá a <a href="/admin/">/admin</a> para cargar la primera.</p>
-    {% endif %}
-
-    <aside class="local-strip">
-      <div>
-        <h2>La radio de La Cruz, Corrientes</h2>
-        <p>{{ site.eslogan }}. Acompañamos a la comunidad con música, información y servicio, todos los días del año.</p>
-      </div>
-      <a class="btn btn-outline" href="/nosotros.html">Conocer la radio <svg class="arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </aside>
+<!-- Noticias Destacadas debajo de los Auspiciantes -->
+<div class="container">
+  <div class="section-bar">
+    <h2>Noticias Destacadas</h2>
+    <a class="link-arrow" href="/noticias/">Ver todas las noticias →</a>
   </div>
-
-  <aside class="portal-sidebar">
-    {% include "components/weather.njk" %}
-    {% include "components/dollar.njk" %}
-  </aside>
+  <div class="featured-news-grid-12" id="featured-news-grid" data-reveal>
+    <!-- Se llena vía dynamic.js desde KV (destacada + recientes) -->
+  </div>
 </div>
 
 {% include "components/home-extras.njk" %}

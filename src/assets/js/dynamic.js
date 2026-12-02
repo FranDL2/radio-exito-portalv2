@@ -21,7 +21,7 @@
   function card(n, size) {
     var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="640" height="400" loading="' + (size === "lead" ? "eager" : "lazy") + '" decoding="async">' : PLACEHOLDER;
     var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
-    var previewImg = n.imagen && size !== "lead" ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
+    var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
     return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
       '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +
       '<h3>' + esc(n.title) + '</h3>' + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></div></a>';
@@ -30,24 +30,54 @@
 
   function news() {
     var list = data.news; if (!Array.isArray(list)) return;
-    var home = document.querySelector(".hero") && document.querySelector(".portal-main");
-    if (home) {
-      Array.prototype.slice.call(home.children).forEach(function (c) { if (!c.classList.contains("local-strip")) c.remove(); });
-      var html;
-      if (!list.length) html = '<p class="empty-state">Todavía no hay noticias publicadas.</p>';
-      else {
-        var lead = list.filter(function (n) { return n.ultimaHora; })[0] || list[0], rest = list.filter(function (n) { return n !== lead; });
-        html = '<div class="section-bar"><div><h2>Últimas coberturas</h2><p class="section-sub">Actualizaciones periódicas de las ' + CATS.length + ' secciones regionales</p></div><a class="link-arrow" href="/noticias/">Explorar archivo ' + ARROW + '</a></div>' +
-          '<div class="featured-grid">' + card(lead, "lead") + '<div class="featured-stack">' + rest.slice(0, 3).map(function (n) { return card(n, "row"); }).join("") + '</div></div>' +
-          (rest.length > 3 ? '<div class="section-bar"><h2>Más noticias</h2><a class="link-arrow" href="/noticias/">Ver todas ' + ARROW + '</a></div><div class="news-grid">' + rest.slice(3).map(function (n) { return card(n); }).join("") + '</div>' : "");
+
+    // 1. Grilla asimétrica (#asymmetric-grid): Lead story (col 1) + 2 stacked stories (col 2)
+    var asym = document.querySelector("#asymmetric-grid");
+    if (asym) {
+      var lead = list.filter(function (n) { return n.ultimaHora; })[0] || list[0];
+      var rest = list.filter(function (n) { return n !== lead; });
+      var stacked = rest.slice(0, 2);
+
+      // Col 1: Lead story
+      var leadStory = asym.querySelector(".lead-story");
+      if (leadStory) {
+        var leadMedia = leadStory.querySelector(".lead-media");
+        var leadContent = leadStory.querySelector(".lead-content");
+        if (leadMedia) {
+          leadMedia.innerHTML = lead.imagen ? '<img src="' + esc(lead.imagen) + '" alt="' + esc(lead.title) + '" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">' : PLACEHOLDER;
+        }
+        if (leadContent) {
+          var tagRow = '<span class="card-tag-row">';
+          if (lead.ultimaHora) tagRow += '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>';
+          tagRow += '<span class="card-tag">' + esc(catName(lead.categoria)) + '</span></span>';
+          leadContent.innerHTML = tagRow + '<h2>' + esc(lead.title) + '</h2>' + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>';
+        }
       }
-      home.insertAdjacentHTML("afterbegin", html);
+
+      // Col 2: 2 stacked stories
+      var stackedContainer = asym.querySelector(".stacked-stories");
+      if (stackedContainer && stacked.length >= 1) {
+        stackedContainer.innerHTML = stacked.map(function (n) {
+          var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="400" height="225" loading="lazy" decoding="async">' : PLACEHOLDER;
+          return '<article class="stacked-story" data-reveal>' +
+            '<div class="stacked-media">' + img + '<span class="card-tag-row"><span class="card-tag">' + esc(catName(n.categoria)) + '</span></span></div>' +
+            '<div class="stacked-content"><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></div>' +
+            '</article>';
+        }).join("");
+      }
     }
+
+    // 2. Featured news grid 3x4 = 12 cards (#featured-news-grid)
     var fg = document.querySelector("#featured-news-grid");
     if (fg) {
-      var destList = list.filter(function (n) { return n.destacada; }).slice(0, 3);
-      if (destList.length) fg.innerHTML = destList.map(function (n) { return card(n); }).join("");
+      var destList = list.filter(function (n) { return n.destacada; });
+      var recent = list.filter(function (n) { return !n.destacada; });
+      var combined = destList.concat(recent).slice(0, 12);
+      if (combined.length) {
+        fg.innerHTML = combined.map(function (n) { return card(n); }).join("");
+      }
     }
+
     var dest = document.querySelector(".most-read-list");
     if (dest) dest.innerHTML = list.filter(function (n) { return n.destacada; }).slice(0, 5).map(function (n, i) { return '<li><span class="num">' + (i + 1) + '</span><a href="' + esc(n.url) + '">' + esc(n.title) + '</a></li>'; }).join("");
     var grid = document.querySelector("[data-filter-grid]"), chips = document.querySelector("[data-filters]");
