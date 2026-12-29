@@ -312,21 +312,29 @@ function article() {
 
 
 
+
 /* === LO MÁS LEÍDO DEL MES Y DEL AÑO === */
 (function initMostReadCards() {
+  function mrEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
   function articleHref(n) {
     return n.url || ("/noticia/?id=" + encodeURIComponent(n.id));
   }
   function renderCards(el, items) {
     if (!el) return;
-    if (!items.length) { el.innerHTML = '<p class="muted" style="font-size:14px">Cargando noticias...</p>'; return; }
+    if (!items.length) { el.innerHTML = '<p class="muted" style="font-size:14px">Sin noticias disponibles.</p>'; return; }
     el.innerHTML = items.slice(0, 5).map(function (n, idx) {
       var imgSrc = n.imagen || n.image || n.foto || "";
-      var img = imgSrc ? '<img src="' + esc(imgSrc) + '" alt="" loading="lazy">' : '<div class="mr-noimg"></div>';
-      return '<a class="mr-item" href="' + esc(articleHref(n)) + '">' +
+      var img = imgSrc ? '<img src="' + mrEsc(imgSrc) + '" alt="" loading="lazy">' : '<div class="mr-noimg"></div>';
+      return '<a class="mr-item" href="' + mrEsc(articleHref(n)) + '">' +
         '<span class="mr-num">' + (idx + 1) + '</span>' +
         '<div class="mr-thumb">' + img + '</div>' +
-        '<div class="mr-txt">' + esc(n.title || n.titulo || "") + '</div>' +
+        '<div class="mr-txt">' + mrEsc(n.title || n.titulo || "") + '</div>' +
       '</a>';
     }).join("");
   }
