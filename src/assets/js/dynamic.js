@@ -47,6 +47,8 @@
       '<h3>' + esc(n.title) + '</h3>' + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + (mobile ? mobileExtras(n) : "") + '</div></a>';
 
   }
+  window.RE_CARD = card;
+  window.RE_AFTER = after;
   function after() { RE.runModule("reveal"); if (RE.content) RE.content.smartDates(); }
 
   function news() {
@@ -592,20 +594,12 @@ function article() {
         return n && (n.categoria === slug || (Array.isArray(n.categoriasExtras) && n.categoriasExtras.indexOf(slug) !== -1));
       });
       if (!mine.length) return;
-      var curCards = sg.querySelectorAll(".news-card").length;
+      var curCards = sg.querySelectorAll(".card").length;
       if (curCards >= mine.length && sg.dataset.secHydrated === slug) return;
+      if (typeof window.RE_CARD !== "function") return;
       sg.dataset.secHydrated = slug;
-      sg.innerHTML = mine.map(function (n) {
-        var href = n.url || ("/noticia/?id=" + encodeURIComponent(n.id));
-        var img = n.imagen ? '<img src="' + String(n.imagen).replace(/"/g, "&quot;") + '" alt="" loading="lazy">' : '';
-        var tag = (window.RE_CATS || []).filter(function (c) { return c.slug === (n.categoria || slug); })[0];
-        var tagName = tag ? tag.nombre : slug;
-        return '<article class="news-card"><a class="card-link" href="' + String(href).replace(/"/g, "&quot;") + '">' +
-          '<div class="card-media">' + img + '<span class="card-tag">' + String(tagName).replace(/</g, "&lt;") + '</span></div>' +
-          '<div class="card-body"><h3>' + String(n.title || "").replace(/</g, "&lt;") + '</h3>' +
-          (n.resumen ? '<p>' + String(n.resumen).replace(/</g, "&lt;") + '</p>' : '') +
-          '</div></a></article>';
-      }).join("");
+      sg.innerHTML = mine.map(function (n) { return window.RE_CARD(n); }).join("");
+      if (typeof window.RE_AFTER === "function") window.RE_AFTER();
       var lead = document.querySelector(".section-head-inline .lead");
       if (lead) lead.textContent = mine.length + (mine.length === 1 ? " noticia" : " noticias") + " en esta sección, más recientes primero.";
     }
