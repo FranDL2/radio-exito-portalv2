@@ -314,108 +314,6 @@ function article() {
 
 
 
-/* === LO MÁS LEÍDO DEL MES Y DEL AÑO === */
-(function initMostReadCards() {
-  function mrEsc(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-  function articleHref(n) {
-    return n.url || ("/noticia/?id=" + encodeURIComponent(n.id));
-  }
-  function renderCards(el, items) {
-    if (!el) return;
-    if (!items.length) { el.innerHTML = '<p class="muted" style="font-size:13px">Cargando...</p>'; return; }
-    el.innerHTML = items.slice(0, 5).map(function (n, idx) {
-      var imgSrc = n.imagen || n.image || n.foto || n.cover || "";
-      var img = imgSrc
-        ? '<img src="' + mrEsc(imgSrc) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
-        : '<div class="mr-noimg"></div>';
-      return '<a class="mr-row" href="' + mrEsc(articleHref(n)) + '">' +
-        '<span class="mr-rank">' + (idx + 1) + '</span>' +
-        '<div class="mr-pic">' + img + '</div>' +
-        '<div class="mr-headline">' + mrEsc(n.title || n.titulo || "") + '</div>' +
-      '</a>';
-    }).join("");
-  }
-  function pickTop(news, counts) {
-    var byId = {};
-    news.forEach(function (n) { if (n && n.id) byId[String(n.id)] = n; });
-    var ranked = Object.keys(counts || {})
-      .filter(function (id) { return byId[id] && Number(counts[id]) > 0; })
-      .sort(function (a, b) { return Number(counts[b]) - Number(counts[a]); })
-      .map(function (id) { return byId[id]; });
-    var used = new Set(ranked.map(function (n) { return String(n.id); }));
-    for (var i = 0; i < news.length && ranked.length < 5; i++) {
-      var item = news[i];
-      if (item && item.id && !used.has(String(item.id))) {
-        used.add(String(item.id));
-        ranked.push(item);
-      }
-    }
-    return ranked.slice(0, 5);
-  }
-  function extractNewsArray(payload) {
-    if (Array.isArray(payload)) return payload;
-    if (!payload || typeof payload !== "object") return [];
-    return payload.news || payload.items || payload.noticias || payload.data || [];
-  }
-  function run() {
-    var params = new URLSearchParams(location.search);
-    var curId = params.get("id");
-    if (curId && /\/noticia\b/.test(location.pathname)) {
-      var key = "viewed_" + curId;
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        fetch("/api/views", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: curId })
-        }).catch(function () {});
-      }
-    }
-    var mEl = document.getElementById("mr-month-cards");
-    var yEl = document.getElementById("mr-year-cards");
-    if (!mEl && !yEl) return;
-
-    function loadAll() {
-      Promise.all([
-        fetch("/api/views", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-        fetch("/api/public", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-        fetch("/seed.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      ]).then(function (res) {
-        var stats = res[0] || {};
-        var apiNews = extractNewsArray(res[1]);
-        var seedNews = extractNewsArray(res[2]);
-        var seen = new Set();
-        var allNews = [];
-        apiNews.concat(seedNews).forEach(function (n) {
-          if (n && n.id && !seen.has(String(n.id))) {
-            seen.add(String(n.id));
-            allNews.push(n);
-          }
-        });
-        if (!allNews.length) {
-          document.querySelectorAll(".news-card a[href]").forEach(function (a, i) {
-            var h3 = a.querySelector("h3");
-            var img = a.querySelector("img");
-            if (h3) allNews.push({ id: "dom-" + i, title: h3.textContent.trim(), url: a.getAttribute("href"), imagen: img ? img.getAttribute("src") : "" });
-          });
-        }
-        renderCards(mEl, pickTop(allNews, stats.monthCounts));
-        renderCards(yEl, pickTop(allNews, stats.yearCounts));
-      });
-    }
-    loadAll();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
-  else run();
-})();
-
-
 /* === SINCRONIZACIÓN DE CATEGORÍAS DINÁMICAS (MANTENIENDO TAPAS DE DIARIOS) === */
 (function syncDynamicCategories() {
   function escCat(s) {
@@ -496,4 +394,168 @@ function article() {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
+})();
+
+/* === LO MÁS LEÍDO DEL MES Y DEL AÑO === */
+(function initMostReadCards() {
+  function mrEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function articleHref(n) {
+    return n.url || ("/noticia/?id=" + encodeURIComponent(n.id));
+  }
+  function renderCards(el, items) {
+    if (!el || !items || !items.length) return;
+    el.innerHTML = items.slice(0, 5).map(function (n, idx) {
+      var imgSrc = n.imagen || n.image || n.foto || n.cover || "";
+      var img = imgSrc
+        ? '<img src="' + mrEsc(imgSrc) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+        : '<div class="mr-noimg"></div>';
+      return '<a class="mr-row" href="' + mrEsc(articleHref(n)) + '">' +
+        '<span class="mr-rank">' + (idx + 1) + '</span>' +
+        '<div class="mr-pic">' + img + '</div>' +
+        '<div class="mr-headline">' + mrEsc(n.title || n.titulo || "") + '</div>' +
+      '</a>';
+    }).join("");
+    el.dataset.mrLoaded = "1";
+  }
+  function pickTop(news, counts) {
+    var byId = {};
+    news.forEach(function (n) { if (n && n.id) byId[String(n.id)] = n; });
+    var ranked = Object.keys(counts || {})
+      .filter(function (id) { return byId[id] && Number(counts[id]) > 0; })
+      .sort(function (a, b) { return Number(counts[b]) - Number(counts[a]); })
+      .map(function (id) { return byId[id]; });
+    var used = new Set(ranked.map(function (n) { return String(n.id); }));
+    for (var i = 0; i < news.length && ranked.length < 5; i++) {
+      var item = news[i];
+      if (item && item.id && !used.has(String(item.id))) {
+        used.add(String(item.id));
+        ranked.push(item);
+      }
+    }
+    return ranked.slice(0, 5);
+  }
+  function extractNewsArray(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (!payload || typeof payload !== "object") return [];
+    return payload.news || payload.items || payload.noticias || payload.data || [];
+  }
+  function getDomFallbackNews() {
+    var out = [];
+    document.querySelectorAll(".news-card a[href]").forEach(function (a, i) {
+      var h3 = a.querySelector("h3");
+      var img = a.querySelector("img");
+      if (h3) out.push({ id: "dom-" + i, title: h3.textContent.trim(), url: a.getAttribute("href"), imagen: img ? img.getAttribute("src") : "" });
+    });
+    return out;
+  }
+  function readCache(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function writeCache(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  }
+
+  var inflight = false;
+  function loadMostRead(attempt) {
+    var mEl = document.getElementById("mr-month-cards");
+    var yEl = document.getElementById("mr-year-cards");
+    if (!mEl && !yEl) return;
+
+    // 1. Pintar al instante desde caché local si existe
+    var cStats = readCache("re_cache_views") || {};
+    var cNews = readCache("re_cache_news") || [];
+    if (cNews.length) {
+      renderCards(mEl, pickTop(cNews, cStats.monthCounts));
+      renderCards(yEl, pickTop(cNews, cStats.yearCounts));
+    }
+
+    if (inflight) return;
+    inflight = true;
+
+    Promise.all([
+      fetch("/api/views", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch("/api/public", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch("/seed.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    ]).then(function (res) {
+      inflight = false;
+      var stats = res[0] || cStats || {};
+      if (res[0]) writeCache("re_cache_views", res[0]);
+
+      var apiNews = extractNewsArray(res[1]);
+      var seedNews = extractNewsArray(res[2]);
+      var seen = new Set();
+      var allNews = [];
+      apiNews.concat(seedNews).forEach(function (n) {
+        if (n && n.id && !seen.has(String(n.id))) {
+          seen.add(String(n.id));
+          allNews.push(n);
+        }
+      });
+      if (allNews.length) writeCache("re_cache_news", allNews);
+      else if (cNews.length) allNews = cNews;
+      else allNews = getDomFallbackNews();
+
+      var mCur = document.getElementById("mr-month-cards");
+      var yCur = document.getElementById("mr-year-cards");
+      if (allNews.length) {
+        renderCards(mCur, pickTop(allNews, stats.monthCounts));
+        renderCards(yCur, pickTop(allNews, stats.yearCounts));
+      } else if ((attempt || 0) < 3) {
+        setTimeout(function () { loadMostRead((attempt || 0) + 1); }, 1200);
+      }
+    }).catch(function () {
+      inflight = false;
+      if ((attempt || 0) < 3) setTimeout(function () { loadMostRead((attempt || 0) + 1); }, 1200);
+    });
+  }
+
+  function trackViewAndBoot() {
+    var params = new URLSearchParams(location.search);
+    var curId = params.get("id");
+    if (curId && /\/noticia\b/.test(location.pathname)) {
+      var key = "viewed_" + curId;
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        fetch("/api/views", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: curId })
+        }).catch(function () {});
+      }
+    }
+    loadMostRead(0);
+
+    // Respaldo para contadores "La radio en números" si quedaron en 0
+    setTimeout(function () {
+      document.querySelectorAll("[data-count],[data-target]").forEach(function (el) {
+        var target = el.getAttribute("data-count") || el.getAttribute("data-target");
+        if (target && /^0+$/.test(el.textContent.trim())) {
+          el.textContent = target;
+        }
+      });
+    }, 1500);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackViewAndBoot);
+  else trackViewAndBoot();
+  window.addEventListener("pageshow", function () { loadMostRead(0); });
+  window.addEventListener("popstate", function () { setTimeout(function () { loadMostRead(0); }, 100); });
+
+  // Observar cambios en el DOM (navegación SPA entre secciones) para disparar carga si aparecen cajas vacías
+  if (typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(function () {
+      var m = document.getElementById("mr-month-cards");
+      var y = document.getElementById("mr-year-cards");
+      if ((m && !m.children.length) || (y && !y.children.length)) {
+        loadMostRead(0);
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();
