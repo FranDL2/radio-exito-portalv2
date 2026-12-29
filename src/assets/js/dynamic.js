@@ -381,25 +381,35 @@ function article() {
     var yEl = document.getElementById("mr-year-cards");
     if (!mEl && !yEl) return;
 
-    Promise.all([
-      fetch("/api/views").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch("/api/public").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch("/seed.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-    ]).then(function (res) {
-      var stats = res[0] || {};
-      var apiNews = extractNewsArray(res[1]);
-      var seedNews = extractNewsArray(res[2]);
-      var seen = new Set();
-      var allNews = [];
-      apiNews.concat(seedNews).forEach(function (n) {
-        if (n && n.id && !seen.has(String(n.id))) {
-          seen.add(String(n.id));
-          allNews.push(n);
+    function loadAll() {
+      Promise.all([
+        fetch("/api/views", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+        fetch("/api/public", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+        fetch("/seed.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      ]).then(function (res) {
+        var stats = res[0] || {};
+        var apiNews = extractNewsArray(res[1]);
+        var seedNews = extractNewsArray(res[2]);
+        var seen = new Set();
+        var allNews = [];
+        apiNews.concat(seedNews).forEach(function (n) {
+          if (n && n.id && !seen.has(String(n.id))) {
+            seen.add(String(n.id));
+            allNews.push(n);
+          }
+        });
+        if (!allNews.length) {
+          document.querySelectorAll(".news-card a[href]").forEach(function (a, i) {
+            var h3 = a.querySelector("h3");
+            var img = a.querySelector("img");
+            if (h3) allNews.push({ id: "dom-" + i, title: h3.textContent.trim(), url: a.getAttribute("href"), imagen: img ? img.getAttribute("src") : "" });
+          });
         }
+        renderCards(mEl, pickTop(allNews, stats.monthCounts));
+        renderCards(yEl, pickTop(allNews, stats.yearCounts));
       });
-      renderCards(mEl, pickTop(allNews, stats.monthCounts));
-      renderCards(yEl, pickTop(allNews, stats.yearCounts));
-    });
+    }
+    loadAll();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
