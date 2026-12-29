@@ -397,8 +397,6 @@ function article() {
           allNews.push(n);
         }
       });
-      var yl = document.getElementById("mr-year-lbl");
-      if (yl && stats.yearLabel) yl.textContent = stats.yearLabel;
       renderCards(mEl, pickTop(allNews, stats.monthCounts));
       renderCards(yEl, pickTop(allNews, stats.yearCounts));
     });
