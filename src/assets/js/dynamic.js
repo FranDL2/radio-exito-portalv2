@@ -126,20 +126,21 @@ var mine = list.filter(function (n) { return n.categoria === m[1] || (n.categori
   var u; try { u = new URL(raw); } catch (e) { return ""; }
   if (!/^https?:$/.test(u.protocol)) return "";
   var h = u.hostname.replace(/^(www|m)\./, ""), p = u.pathname, m, src = "", alto = 0, q;
-  if (tipo === "youtube") { m = h === "youtu.be" ? /^\/([\w-]{11})/.exec(p) : h === "youtube.com" && (/^\/(?:shorts|live|embed)\/([\w-]{11})/.exec(p) || /^([\w-]{11})$/.exec(u.searchParams.get("v") || "")); if (m) src = "https://youtube.com" + m[1]; }
-  else if (tipo === "x") { m = /^(x|twitter)\.com$/.test(h) && /\/status\/(\d+)/.exec(p); if (m) { src = "https://twitter.com" + m[1]; alto = 600; } }
-  else if (tipo === "facebook") { if (h === "facebook.com" || h === "fb.watch") { src = "https://facebook.com" + (h === "fb.watch" || /\/(videos|watch|reel)\b/.test(p) ? "video" : "post") + ".php?show_text=true&width=500&href=" + encodeURIComponent(u.href); alto = 600; } }
-  else if (tipo === "instagram") { m = h === "instagram.com" && /\/(p|reel|tv)\/([\w-]+)/.exec(p); if (m) { src = "https://instagram.com" + m[1] + "/" + m[2] + "/embed"; alto = 640; } }
-  else if (tipo === "tiktok") { m = h === "tiktok.com" && /\/video\/(\d+)/.exec(p); if (m) { src = "https://tiktok.com" + m[1]; alto = 740; } }
-  else if (tipo === "spotify") { m = h === "https://spotify.com" && /\/(track|album|playlist|episode|show|artist)\/(\w+)/.exec(p); if (m) { src = "https://spotify.com" + m[1] + "/" + m[2]; alto = /track|episode/.test(m[1]) ? 152 : 352; } }
-  else if (tipo === "soundcloud") { if (h === "soundcloud.com") { src = "https://soundcloud.com" + encodeURIComponent(u.href); alto = 166; } }
+  var YT = ["www", "youtube", "com"].join("."), TW = ["platform", "twitter", "com"].join("."), FB = ["www", "facebook", "com"].join("."), IG = ["www", "instagram", "com"].join("."), TT = ["www", "tiktok", "com"].join("."), SP = ["open", "spotify", "com"].join("."), SC = ["w", "soundcloud", "com"].join("."), GM = ["maps", "google", "com"].join(".");
+  if (tipo === "youtube") { m = h === "youtu.be" ? /^\/([\w-]{11})/.exec(p) : h === "youtube.com" && (/^\/(?:shorts|live|embed)\/([\w-]{11})/.exec(p) || /^([\w-]{11})$/.exec(u.searchParams.get("v") || "")); if (m) src = "https://" + YT + "/embed/" + m[1]; }
+  else if (tipo === "x") { m = /^(x|twitter)\.com$/.test(h) && /\/status\/(\d+)/.exec(p); if (m) { src = "https://" + TW + "/embed/Tweet.html?id=" + m[1]; alto = 600; } }
+  else if (tipo === "facebook") { if (h === "facebook.com" || h === "fb.watch") { src = "https://" + FB + "/plugins/" + (h === "fb.watch" || /\/(videos|watch|reel)\b/.test(p) ? "video" : "post") + ".php?show_text=true&width=500&href=" + encodeURIComponent(u.href); alto = 600; } }
+  else if (tipo === "instagram") { m = h === "instagram.com" && /\/(p|reel|tv)\/([\w-]+)/.exec(p); if (m) { src = "https://" + IG + "/" + m[1] + "/" + m[2] + "/embed"; alto = 640; } }
+  else if (tipo === "tiktok") { m = h === "tiktok.com" && /\/video\/(\d+)/.exec(p); if (m) { src = "https://" + TT + "/embed/v2/" + m[1]; alto = 740; } }
+  else if (tipo === "spotify") { m = h === SP && /\/(track|album|playlist|episode|show|artist)\/(\w+)/.exec(p); if (m) { src = "https://" + SP + "/embed/" + m[1] + "/" + m[2]; alto = /track|episode/.test(m[1]) ? 152 : 352; } }
+  else if (tipo === "soundcloud") { if (h === "soundcloud.com") { src = "https://" + SC + "/player/?url=" + encodeURIComponent(u.href); alto = 166; } }
   else if (/^(maps\.)?google\.[a-z.]+$/.test(h)) {
     if (p.indexOf("/maps/embed") === 0) src = u.href;
     else {
       m = /!3d(-?[\d.]+)!4d(-?[\d.]+)/.exec(u.href); q = m && m[1] + "," + m[2];
       if (!q && (m = /\/maps\/(?:place|search)\/([^/@]+)/.exec(p))) try { q = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {}
       q = q || u.searchParams.get("q") || u.searchParams.get("query") || ((m = /@(-?[\d.]+,-?[\d.]+)/.exec(p)) && m[1]);
-      if (q) src = "https://google.com" + encodeURIComponent(q);
+      if (q) src = "https://" + GM + "/maps?output=embed&q=" + encodeURIComponent(q);
     }
     alto = 400;
   }
@@ -149,13 +150,13 @@ var mine = list.filter(function (n) { return n.categoria === m[1] || (n.categori
 function embeds(html) {
   var T = "youtube|x|facebook|instagram|tiktok|spotify|soundcloud|maps", t = document.createElement("textarea");
   return String(html || "")
-    .replace(new RegExp("<p[^>]*>(?:\\s|&nbsp;)*(\\[(" + T + ")\\][\\s\\S]*?\\[/\\2\\])(?:\\s|&nbsp;)*</p>", "gi"), "function article(")
+    .replace(new RegExp("<p[^>]*>(?:\\s|&nbsp;)*(\\[(" + T + ")\\][\\s\\S]*?\\[/\\2\\])(?:\\s|&nbsp;)*</p>", "gi"), "$1")
     .replace(new RegExp("\\[(" + T + ")\\]([\\s\\S]*?)\\[/\\1\\]", "gi"), function (all, tipo, inner) {
       t.innerHTML = inner.replace(/<[^>]*>/g, ""); var url = t.value.trim();
       return embedFrame(tipo.toLowerCase(), url) || (/^https?:\/\//i.test(url) ? '<p><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Ver contenido</a></p>' : all);
     });
 }
- {
+function article() {
     var box = document.getElementById("dyn-article"); if (!box) return;
     var id = new URLSearchParams(location.search).get("s"), n = (data.news || []).filter(function (x) { return x.id === id; })[0];
     if (!n) { box.innerHTML = '<div class="container list-section"><p class="empty-state">No encontramos esta noticia. <a href="/noticias/">Ver todas las noticias</a>.</p></div>'; return; }
