@@ -84,7 +84,7 @@
   function vNews(v) {
     var list = allNews();
     v.innerHTML = '<div class="bar"><h2 style="margin:0">Noticias <small class="hint">(' + list.length + ')</small></h2><span class="sp"></span><button class="btn p" id="nn">+ Nueva noticia</button></div>' +
-      (list.length ? list.map(function (n) { return '<div class="card item row"><img class="thumb" alt="" src="' + esc(n.imagen || "/assets/img/logo-blanco.png") + '"' + (n.imagen ? "" : ' style="object-fit:contain;padding:8px"') + '><div class="grow"><h3>' + esc(n.title) + '</h3><small>' + esc(catName(n.categoria)) + ' · ' + esc(arTime(n.fecha).replace("T", " ")) + '</small><br><span class="tag ' + (n.estado === "Nueva" ? "g" : n.estado === "Editada" ? "a" : "") + '">' + n.estado + '</span>' + (n.destacada ? '<span class="tag a">Destacada</span>' : "") + (n.ultimaHora ? '<span class="tag r">Última hora</span>' : "") + '</div><button class="btn sm" data-e="' + esc(n.id) + '">Editar</button><button class="btn sm d" data-x="' + esc(n.id) + '">Eliminar</button></div>'; }).join("") : '<p class="card">No hay noticias. Creá la primera con «Nueva noticia».</p>');
+      (list.length ? list.map(function (n) { return '<div class="card item row"><img class="thumb" alt="" src="' + esc(n.imagen || "/assets/img/logo-blanco.png") + '"' + (n.imagen ? "" : ' style="object-fit:contain;padding:8px"') + '><div class="grow"><h3>' + esc(n.title) + '</h3><small>' + esc(catName(n.categoria)) + ' · ' + esc(arTime(n.fecha).replace("T", " ")) + '</small><br><span class="tag ' + (n.estado === "Nueva" ? "g" : n.estado === "Editada" ? "a" : "") + '">' + n.estado + '</span>' + (Date.parse(n.fechaPublicacion) > Date.now() ? '<span class="tag r">Programada</span>' : "") + (n.destacada ? '<span class="tag a">Destacada</span>' : "") + (n.ultimaHora ? '<span class="tag r">Última hora</span>' : "") + '</div><button class="btn sm" data-e="' + esc(n.id) + '">Editar</button><button class="btn sm d" data-x="' + esc(n.id) + '">Eliminar</button></div>'; }).join("") : '<p class="card">No hay noticias. Creá la primera con «Nueva noticia».</p>');
     $("#nn").onclick = function () { editNews(v, null); };
     v.querySelectorAll("[data-e]").forEach(function (b) { b.onclick = function () { editNews(v, list.filter(function (n) { return n.id === b.dataset.e; })[0]); }; });
     v.querySelectorAll("[data-x]").forEach(function (b) { b.onclick = function () {
@@ -194,6 +194,39 @@
       '<div class="editor-footer"><span class="word-count" id="wc">0 palabras · 0 min lectura</span></div>' +
       '<p class="err" id="ne"></p><div class="row"><button class="btn p" type="submit">' + (isNew ? "Publicar" : "Guardar cambios") + '</button>' + (!isNew && n.base && n.estado === "Editada" ? '<button class="btn" type="button" id="rs">Restaurar original</button>' : "") + '</div></form>';
     imageField($("#img"), imagen, function (u) { imagen = u; });
+var nc = $("#nc");
+nc.parentNode.insertAdjacentHTML("beforeend", '<label>Categorías extras</label><div id="cx"></div><button type="button" class="btn sm" id="cxa">+ Agregar categoría</button>');
+function addCat(val) {
+  if ($("#cx").children.length >= 3) return;
+  var d = document.createElement("div"); d.className = "row";
+  d.innerHTML = '<select class="cx grow" aria-label="Categoría extra"><option value="">— Elegir —</option>' + nc.innerHTML + '</select><button type="button" class="btn sm d" aria-label="Quitar">×</button>';
+  d.querySelector("select").value = val || "";
+  d.querySelector("button").onclick = function () { d.remove(); $("#cxa").hidden = false; };
+  $("#cx").appendChild(d); $("#cxa").hidden = $("#cx").children.length >= 3;
+}
+(n.categoriasExtras || []).forEach(addCat);
+$("#cxa").onclick = function () { addCat(); };
+
+var F = ["pa", "pm", "pd", "ph", "pi"], ini = n.fechaPublicacion || n.fecha, anio = new Date().getFullYear();
+function pad(x) { return (x < 10 ? "0" : "") + x; }
+function sel(id, label, a, b, names) {
+  var o = ""; for (var i = a; i <= b; i++) o += '<option value="' + pad(i) + '">' + (names ? names[i - a] : pad(i)) + '</option>';
+  return '<label>' + label + '<select id="' + id + '">' + o + '</select></label>';
+}
+$("#nd").parentNode.innerHTML = '<label>Fecha y hora de publicación</label><button type="button" class="btn sm" id="pnow">Usar fecha y hora actual</button><div class="row" style="flex-wrap:wrap">' +
+  sel("pd", "Día", 1, 31) + sel("pm", "Mes", 1, 12, "Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre".split(" ")) +
+  sel("pa", "Año", Math.min(2020, +arTime(ini).slice(0, 4)), anio + 5) + sel("ph", "Hora", 0, 23) + sel("pi", "Minuto", 0, 59) + '</div>' +
+  '<label class="chk"><input type="radio" name="pmode" id="pya" checked> PUBLICAR AHORA</label><label class="chk"><input type="radio" name="pmode" id="pfut"> PROGRAMAR PARA EL FUTURO</label>';
+function setF(iso) { arTime(iso).split(/[-T:]/).forEach(function (x, i) { $("#" + F[i]).value = x; }); }
+function getF() {
+  var x = F.map(function (f) { return $("#" + f).value; }), dia = x.slice(0, 3).join("-");
+  var d = new Date(dia + "T" + x[3] + ":" + x[4] + ":00-03:00");
+  return !isNaN(d) && arTime(d.toISOString()).slice(0, 10) === dia ? d : null; // rechaza 31/02, etc.
+}
+setF(ini);
+$("#pfut").checked = Date.parse(n.fechaPublicacion) > Date.now();
+$("#pnow").onclick = function () { setF(); $("#pya").checked = true; };
+
     var ed = $("#ed"); try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) { /* ok */ }
     function auto() { if (!catAuto) return; var c = detect($("#nt").value + " " + $("#nr").value + " " + ed.textContent); $("#nc").value = c; $("#ch").textContent = "Detectada automáticamente: " + catName(c) + ". Podés cambiarla."; }
     $("#nt").oninput = auto; $("#nr").oninput = auto; ed.oninput = auto; $("#nc").onchange = function () { catAuto = false; $("#ch").textContent = ""; };
@@ -214,9 +247,15 @@
     $("#nf").onsubmit = function (e) {
       e.preventDefault(); var title = $("#nt").value.trim(); if (title.length < 3) { $("#ne").textContent = "Escribí el título."; return; }
       var id = n.id || (title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90) + "-" + Date.now().toString(36).slice(-4));
-      var item = { id: id, title: title, resumen: $("#nr").value.trim(), categoria: $("#nc").value, fecha: new Date($("#nd").value + ":00-03:00").toISOString(), destacada: $("#ndest").checked, ultimaHora: $("#nuh").checked, imagen: imagen, html: ed.innerHTML };
-      var kv = (D.kv.news || []).filter(function (o) { return o.id !== id; }); kv.push(item);
-      save("news", kv, isNew ? "Noticia publicada ✓" : "Cambios guardados ✓").then(render).catch(function (er) { $("#ne").textContent = er.message; });
+var cuando = getF(), futuro = $("#pfut").checked;
+if (!cuando) { $("#ne").textContent = "La fecha no es válida."; return; }
+if (futuro && cuando <= Date.now()) { $("#ne").textContent = "Para programar, elegí una fecha y hora futuras."; return; }
+if (!futuro && cuando > Date.now()) cuando = new Date();
+var cat = $("#nc").value, iso = cuando.toISOString();
+var extras = Array.from(v.querySelectorAll(".cx")).map(function (s) { return s.value; }).filter(function (c, i, a) { return c && c !== cat && a.indexOf(c) === i; });
+var item = { id: id, title: title, resumen: $("#nr").value.trim(), categoria: cat, categoriasExtras: extras, fecha: iso, fechaPublicacion: iso, destacada: $("#ndest").checked, ultimaHora: $("#nuh").checked, imagen: imagen, html: ed.innerHTML };
+var kv = (D.kv.news || []).filter(function (o) { return o.id !== id; }); kv.push(item);
+save("news", kv, futuro ? "Noticia programada ✓" : isNew ? "Noticia publicada ✓" : "Cambios guardados ✓").then(render).catch(function (er) { $("#ne").textContent = er.message; });
     };
   }
 
