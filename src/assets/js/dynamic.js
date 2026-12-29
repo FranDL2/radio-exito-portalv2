@@ -114,7 +114,7 @@
     var m = /^\/seccion\/([^/]+)\//.exec(location.pathname), sg = m && document.querySelector(".portal-main .news-grid");
     if (sg) {
 var mine = list.filter(function (n) { return n.categoria === m[1] || (n.categoriasExtras || []).indexOf(m[1]) !== -1; });
-      sg.innerHTML = mine.map(function (n) { return card(n); }).join("");
+      sg.innerHTML = typeof window.RE_CARD === "function" ? mine.map(function (n) { return window.RE_CARD(n); }).join("") : sg.innerHTML;
       var lead = document.querySelector(".section-head-inline .lead");
       if (lead) lead.textContent = mine.length ? mine.length + (mine.length === 1 ? " noticia" : " noticias") + " en esta sección, más recientes primero." : "Noticias de " + catName(m[1]) + ".";
     }
