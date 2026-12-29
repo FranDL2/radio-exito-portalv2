@@ -18,13 +18,34 @@
     var s = String(t).replace(/^copete\s*:?\s*/i, "").replace(/^noti[^\s]*\s*/i, "").trim();
     return s.length > 180 ? s.slice(0, 177) + "…" : s;
   }
-  function card(n, size) {
+  function shareLink(label, href) {
+    return '<span class="m-share-link" role="link" tabindex="0" data-share="' + esc(href) + '" aria-label="Compartir en ' + label + '">' + label + '</span>';
+  }
+  function mobileExtras(n) {
+    var url = new URL(n.url, location.origin).href, u = encodeURIComponent(url), t = encodeURIComponent(n.title);
+    return (n.resumen ? '<p class="mobile-only-excerpt">' + esc(cleanPreview(n.resumen)) + '</p>' : "") +
+      '<div class="mobile-only-share"><span>Compartir:</span>' +
+      shareLink("Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + u) +
+      shareLink("X", "https://twitter.com/intent/tweet?text=" + t + "&url=" + u) +
+      shareLink("WhatsApp", "https://api.whatsapp.com/send?text=" + t + "%20" + u) +
+      '</div>';
+  }
+  function onShare(e) {
+    var el = e.target.closest && e.target.closest(".m-share-link");
+    if (!el || (e.type === "keydown" && e.key !== "Enter")) return;
+    e.preventDefault(); e.stopPropagation();
+    window.open(el.getAttribute("data-share"), "_blank", "noopener,noreferrer");
+  }
+  window.addEventListener("click", onShare, true);
+  window.addEventListener("keydown", onShare, true);
+  function card(n, size, mobile) {
     var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="640" height="400" loading="' + (size === "lead" ? "eager" : "lazy") + '" decoding="async">' : PLACEHOLDER;
     var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
     var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
     return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
       '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +
-      '<h3>' + esc(n.title) + '</h3>' + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></div></a>';
+      '<h3>' + esc(n.title) + '</h3>' + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + (mobile ? mobileExtras(n) : "") + '</div></a>';
+
   }
   function after() { RE.runModule("reveal"); if (RE.content) RE.content.smartDates(); }
 
@@ -50,7 +71,7 @@
         leadStory.innerHTML = '<a class="card card-lead news-card-hover" href="' + esc(lead.url) + '" data-cat="' + esc(lead.categoria) + '"' + preview + previewImg + ' data-reveal>' +
           '<div class="lead-media">' + imgHtml + '</div>' +
           '<div class="lead-content">' +
-            tagRow + '<h2>' + esc(lead.title) + '</h2>' + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>' +
+            tagRow + '<h2>' + esc(lead.title) + '</h2>' + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>' + mobileExtras(lead) +
           '</div>' +
           '</a>';
       }
@@ -64,7 +85,7 @@
           var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
           return '<a class="card card-stacked" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
             '<div class="stacked-media">' + img + '<span class="card-tag-row"><span class="card-tag">' + esc(catName(n.categoria)) + '</span></span></div>' +
-            '<div class="stacked-content"><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></div>' +
+            '<div class="stacked-content"><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + mobileExtras(n) + '</div>' +
             '</a>';
         }).join("");
       }
@@ -75,9 +96,9 @@
     if (fg) {
       var destList = list.filter(function (n) { return n.destacada; });
       var recent = list.filter(function (n) { return !n.destacada; });
-      var combined = destList.concat(recent).slice(0, 12);
+      var combined = destList.concat(recent).slice(0, 24);
       if (combined.length) {
-        fg.innerHTML = combined.map(function (n) { return card(n); }).join("");
+        fg.innerHTML = combined.map(function (n) { return card(n, "", true); }).join("");
       }
     }
 
@@ -158,6 +179,23 @@
     RE.runModule("expand");
     if (RE.content) RE.content.live();
   }
+  function weeklyCount() {
+    var p = data.programs; if (!Array.isArray(p)) return;
+    var week = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
+    var total = p.reduce(function (sum, x) {
+      if (x.activo === false) return sum;
+      var dias = (x.dias || []).map(function (d) { return String(d).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); });
+      return sum + week.filter(function (d) { return dias.indexOf(d) !== -1; }).length;
+    }, 0);
+    document.querySelectorAll(".stat").forEach(function (stat) {
+      var label = stat.querySelector(".stat-label"), num = stat.querySelector(".stat-num");
+      if (!label || !num || !/programas\s+semanales/i.test(label.textContent)) return;
+      var clean = num.cloneNode(false); // nodo nuevo: una animación de conteo previa ya no lo pisa
+      clean.removeAttribute("data-count");
+      clean.textContent = total;
+      num.replaceWith(clean);
+    });
+  }
   function nosotros() {
     var n = data.nosotros; if (!n) return;
     document.querySelectorAll("[data-nos]").forEach(function (el) { var v = n[el.getAttribute("data-nos")]; if (v) el.textContent = v; });
@@ -228,7 +266,7 @@
     });
   }
 
-  function apply() { if (!data) return; stream(); hero(); sponsors(); schedule(); nosotros(); team(); reviews(); news(); article(); }
+  function apply() { if (!data) return; stream(); hero(); sponsors(); schedule(); weeklyCount(); nosotros(); team(); reviews(); news(); article(); }
 
   RE.register("dynamic", {
     init: function () {
