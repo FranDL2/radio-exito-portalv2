@@ -84,26 +84,28 @@ title: ""
 </div>
 
 <!-- Noticias Destacadas debajo de los Auspiciantes -->
+<div class="destacadas-outer">
+  <div class="destacadas-center">
 <div class="container">
-    <div class="destacadas-layout">
-      <div class="destacadas-main">
-        <div class="section-bar">
-          <h2>Noticias Destacadas</h2>
-          <a class="link-arrow" href="/noticias/">Ver todas las noticias &rarr;</a>
-        </div>
-        <div class="featured-news-grid-12" id="featured-news-grid" data-reveal></div>
-      </div>
-      <aside class="destacadas-sidebar" aria-label="Noticias más leídas">
-        <div class="most-read-box">
-          <h2 class="most-read-title">LO MÁS LEÍDO DEL MES</h2>
-          <div id="mr-month-cards" class="most-read-list"></div>
-        </div>
-        <div class="most-read-box">
-          <h2 class="most-read-title">LO MÁS LEÍDO DEL AÑO <span id="mr-year-lbl">2026</span></h2>
-          <div id="mr-year-cards" class="most-read-list"></div>
-        </div>
-      </aside>
-    </div>
+  <div class="section-bar">
+    <h2>Noticias Destacadas</h2>
+    <a class="link-arrow" href="/noticias/">Ver todas las noticias →</a>
   </div>
+  <div class="featured-news-grid-12" id="featured-news-grid" data-reveal>
+    <!-- Se llena vía dynamic.js desde KV (destacada + recientes) -->
+  </div>
+</div>
+  </div>
+  <aside class="destacadas-right-rail" aria-label="Noticias más leídas">
+    <div class="mr-card-box">
+      <h2 class="mr-card-title">LO MÁS LEÍDO DEL MES</h2>
+      <div id="mr-month-cards" class="mr-card-list"></div>
+    </div>
+    <div class="mr-card-box">
+      <h2 class="mr-card-title">LO MÁS LEÍDO DEL AÑO <span id="mr-year-lbl">2026</span></h2>
+      <div id="mr-year-cards" class="mr-card-list"></div>
+    </div>
+  </aside>
+</div>
 
 {% include "components/home-extras.njk" %}
