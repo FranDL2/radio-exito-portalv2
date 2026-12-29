@@ -695,3 +695,51 @@ function article() {
     pObs.observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+
+
+/* === FORZAR INICIO ARRIBA DEL TODO AL ABRIR NOTICIAS O CAMBIAR DE SECCIÓN === */
+(function forceScrollTopOnNav() {
+  try {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  } catch (e) {}
+
+  function goTop() {
+    if (location.hash) return;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+
+  function scheduleTop() {
+    goTop();
+    setTimeout(goTop, 60);
+    setTimeout(goTop, 180);
+  }
+
+  // Interceptar clics en cualquier enlace interno
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#" || a.target === "_blank") return;
+    try {
+      var u = new URL(href, location.origin);
+      if (u.origin === location.origin && u.pathname !== location.pathname) {
+        scheduleTop();
+      }
+    } catch (err) {}
+  }, true);
+
+  // Interceptar cambios de ruta SPA (pushState)
+  var origPush = history.pushState;
+  if (typeof origPush === "function") {
+    history.pushState = function () {
+      var ret = origPush.apply(this, arguments);
+      scheduleTop();
+      return ret;
+    };
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleTop);
+  else scheduleTop();
+})();
