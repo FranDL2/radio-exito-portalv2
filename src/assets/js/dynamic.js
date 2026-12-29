@@ -598,7 +598,8 @@ function article() {
       if (curCards >= mine.length && sg.dataset.secHydrated === slug) return;
       if (typeof window.RE_CARD !== "function") return;
       sg.dataset.secHydrated = slug;
-      sg.innerHTML = mine.map(function (n) { return window.RE_CARD(n); }).join("");
+      var isMob = window.innerWidth <= 768;
+      sg.innerHTML = mine.map(function (n) { return window.RE_CARD(n, null, isMob); }).join("");
       if (typeof window.RE_AFTER === "function") window.RE_AFTER();
       var lead = document.querySelector(".section-head-inline .lead");
       if (lead) lead.textContent = mine.length + (mine.length === 1 ? " noticia" : " noticias") + " en esta sección, más recientes primero.";

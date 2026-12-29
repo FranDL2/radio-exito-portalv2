@@ -1551,3 +1551,41 @@ html.sheet-open { overflow: hidden; }
   .mr-headline{font-size:13.5px!important;line-height:1.28!important;padding-right:22px!important}
   .mr-rank{font-size:40px!important;right:6px!important}
 }
+
+/* === TARJETAS MÓVIL IGUAL AL INICIO === */
+@media(max-width:768px){
+  .portal-layout-section .news-grid .card,
+  .portal-layout-section .news-grid-2 .card,
+  .list-section .news-grid .card{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+  }
+  .portal-layout-section .news-grid .card .card-media,
+  .portal-layout-section .news-grid-2 .card .card-media,
+  .list-section .news-grid .card .card-media{
+    width:100%!important;
+    flex:none!important;
+    aspect-ratio:16/10!important;
+    height:auto!important;
+  }
+  .portal-layout-section .news-grid .card .card-media img,
+  .portal-layout-section .news-grid-2 .card .card-media img,
+  .list-section .news-grid .card .card-media img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+  }
+  .portal-layout-section .news-grid .card .card-body,
+  .portal-layout-section .news-grid-2 .card .card-body,
+  .list-section .news-grid .card .card-body{
+    width:100%!important;
+    padding:16px!important;
+  }
+  .portal-layout-section .news-grid .card h3,
+  .portal-layout-section .news-grid-2 .card h3,
+  .list-section .news-grid .card h3{
+    font-size:1.15rem!important;
+    line-height:1.3!important;
+  }
+}
