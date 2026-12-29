@@ -94,103 +94,18 @@
     }; });
   }
   function editNews(v, n) {
+    if (!window.CKEDITOR) return toast("No se pudo cargar el editor. Recargá la página.", true);
     var isNew = !n; n = n || { id: "", title: "", resumen: "", categoria: "", fecha: new Date().toISOString(), destacada: false, ultimaHora: false, imagen: "", html: "" };
     var imagen = n.imagen || "", catAuto = !n.categoria;
-
-    // Font stacks, sizes, and color presets
-    var FONTS = [
-      ["system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", "Sans moderna (Sistema)"],
-      ["'Merriweather', Georgia, serif", "Merriweather"],
-      ["'Playfair Display', Georgia, serif", "Playfair Display"],
-      ["'Cormorant Garamond', Georgia, serif", "Cormorant Garamond"],
-      ["'Libre Baskerville', Georgia, serif", "Libre Baskerville"],
-      ["'Source Serif 4', Georgia, serif", "Source Serif 4"],
-      ["'Roboto Slab', Georgia, serif", "Roboto Slab"],
-      ["'Instrument Sans', 'Segoe UI', sans-serif", "Instrument Sans"],
-      ["'Inter', 'Segoe UI', sans-serif", "Inter"],
-      ["'DM Sans', 'Segoe UI', sans-serif", "DM Sans"],
-      ["'Montserrat', 'Segoe UI', sans-serif", "Montserrat"],
-      ["'Outfit', 'Segoe UI', sans-serif", "Outfit"],
-      ["'Plus Jakarta Sans', 'Segoe UI', sans-serif", "Plus Jakarta Sans"],
-      ["'Space Grotesk', 'Segoe UI', sans-serif", "Space Grotesk"],
-      ["'Bricolage Grotesque', 'Segoe UI', sans-serif", "Bricolage Grotesque"],
-      ["'Bebas Neue', 'Arial Black', sans-serif", "Bebas Neue"],
-      ["'Anton', 'Arial Black', sans-serif", "Anton"],
-      ["'Oswald', 'Arial Black', sans-serif", "Oswald"],
-      ["'Permanent Marker', cursive", "Permanent Marker"],
-      ["'Fira Code', 'Fira Mono', monospace", "Fira Code"],
-      ["'JetBrains Mono', 'Fira Mono', monospace", "JetBrains Mono"],
-      ["'Space Mono', 'Fira Mono', monospace", "Space Mono"],
-      ["'IBM Plex Mono', 'Fira Mono', monospace", "IBM Plex Mono"]
-    ];
-    var SIZES = [
-      ["0.75rem", "XS (0.75rem)"],
-      ["0.875rem", "SM (0.875rem)"],
-      ["1rem", "Base (1rem)"],
-      ["1.125rem", "LG (1.125rem)"],
-      ["1.25rem", "XL (1.25rem)"],
-      ["1.5rem", "2XL (1.5rem)"],
-      ["2rem", "3XL (2rem)"]
-    ];
-    var PRESET_COLORS = [
-      ["#000000", "Negro"], ["#1F2937", "Gris 900"], ["#374151", "Gris 700"],
-      ["#6B7280", "Gris 500"], ["#9CA3AF", "Gris 400"], ["#D1D5DB", "Gris 300"],
-      ["#F97316", "Naranja Radio Éxito"], ["#EF4444", "Rojo Urgente"],
-      ["#FACC15", "Amarillo"], ["#22C55E", "Verde"], ["#3B82F6", "Azul"], ["#8B5CF6", "Violeta"]
-    ];
-    var HILITE_COLORS = [
-      ["#FFF3E0", "Naranja suave"], ["#FEF9C3", "Amarillo suave"], ["#FEF2F2", "Rojo suave"],
-      ["#F0FDF4", "Verde suave"], ["#EFF6FF", "Azul suave"], ["#F5F3FF", "Violeta suave"],
-      ["#FDF2F8", "Rosa suave"], ["transparent", "Quitar resaltado"]
-    ];
 
     v.innerHTML = '<div class="bar"><h2 style="margin:0">' + (isNew ? "Nueva noticia" : "Editar noticia") + '</h2><span class="sp"></span><button class="btn" id="bk">← Volver</button></div><form class="card" id="nf" novalidate>' +
       '<label for="nt">Título</label><input id="nt" type="text" maxlength="200" value="' + esc(n.title) + '" required><label for="nr">Copete</label><textarea id="nr" maxlength="500" style="min-height:70px">' + esc(n.resumen) + '</textarea>' +
       '<div class="g2"><div><label for="nc">Categoría / Sección</label><select id="nc">' + D.seed.categorias.map(function (c) { return '<option value="' + c.slug + '"' + (c.slug === n.categoria ? " selected" : "") + '>' + esc(c.nombre) + '</option>'; }).join("") + '</select><p class="hint" id="ch">' + (catAuto ? "Detectada automáticamente según el texto. Podés cambiarla." : "") + '</p></div><div><label for="nd">Fecha y hora</label><input id="nd" type="datetime-local" value="' + arTime(n.fecha) + '"></div></div>' +
       '<label class="chk"><input id="ndest" type="checkbox"' + (n.destacada ? " checked" : "") + '> Destacada (aparece en «Noticias destacadas»)</label><label class="chk"><input id="nuh" type="checkbox"' + (n.ultimaHora ? " checked" : "") + '> Marcar como «Última hora»</label><div id="img"></div>' +
-      '<label>Cuerpo de la nota</label><div class="tb" role="toolbar" aria-label="Formato">' +
-      // Group 1: Typography
-      '<select data-c="fontName" title="Fuente" aria-label="Fuente">' + FONTS.map(function (f) { return '<option value="' + f[0] + '">' + f[1] + '</option>'; }).join("") + '</select>' +
-      '<select data-c="fontSize" title="Tamaño" aria-label="Tamaño">' + SIZES.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join("") + '</select>' +
-      '<span class="divider" aria-hidden="true"></span>' +
-      // Group 2: Basic formats
-      '<button type="button" data-c="bold" title="Negrita"><b>N</b></button>' +
-      '<button type="button" data-c="italic" title="Cursiva"><i>C</i></button>' +
-      '<button type="button" data-c="underline" title="Subrayado"><u>S</u></button>' +
-      '<button type="button" data-c="strikeThrough" title="Tachado">S̶</button>' +
-      '<button type="button" data-c="uppercase" title="MAYÚSCULAS">AA</button>' +
-      '<button type="button" data-c="lowercase" title="minúsculas">aa</button>' +
-      '<span class="divider" aria-hidden="true"></span>' +
-      // Group 3: Alignment
-      '<button type="button" data-c="justifyLeft" title="Alinear izquierda">⬛</button>' +
-      '<button type="button" data-c="justifyCenter" title="Centrar">⬜</button>' +
-      '<button type="button" data-c="justifyRight" title="Alinear derecha">⬛</button>' +
-      '<button type="button" data-c="justifyFull" title="Justificar">☐</button>' +
-      '<span class="divider" aria-hidden="true"></span>' +
-      // Group 4: Structure
-      '<button type="button" data-c="formatBlock" data-value="h2" title="Subtítulo H2">H2</button>' +
-      '<button type="button" data-c="formatBlock" data-value="h3" title="Subtítulo H3">H3</button>' +
-      '<button type="button" data-c="formatBlock" data-value="blockquote" title="Cita">❝</button>' +
-      '<button type="button" data-c="insertUnorderedList" title="Lista con viñetas">•</button>' +
-      '<button type="button" data-c="insertOrderedList" title="Lista numerada">1.</button>' +
-      '<button type="button" data-c="insertHorizontalRule" title="Línea horizontal">—</button>' +
-      '<button type="button" data-c="keyFact" title="Dato Clave">⚡</button>' +
-      '<span class="divider" aria-hidden="true"></span>' +
-      // Group 5: Color
-      '<div style="display:inline-flex;align-items:center;gap:4px"><span class="color-btn" style="background:#F97316" data-color="#F97316" title="Color texto: Naranja"></span><input type="color" data-c="foreColor" title="Color de texto" aria-label="Color de texto"></div>' +
-      '<div style="display:inline-flex;align-items:center;gap:4px"><span class="color-btn" style="background:#FFF3E0" data-hilite="#FFF3E0" title="Resaltar: Naranja"></span><input type="color" data-c="hiliteColor" title="Color de resaltado" aria-label="Color de resaltado"></div>' +
-      '<span class="divider" aria-hidden="true"></span>' +
-      // Group 6: Media
-      '<button type="button" data-c="insertImage" title="Insertar imagen">🖼</button>' +
-      '<button type="button" data-c="insertYouTube" title="Insertar video de YouTube">▶</button>' +
-      '<button type="button" data-c="createLink" title="Enlace">🔗</button>' +
-      '<button type="button" data-c="unlink" title="Quitar enlace">🔗̸</button>' +
-      '<span class="divider" aria-hidden="true"></span>' +
-      // Group 7: History
-      '<button type="button" data-c="undo" title="Deshacer (Ctrl+Z)">↶</button>' +
-      '<button type="button" data-c="redo" title="Rehacer (Ctrl+Y)">↷</button>' +
-      '<button type="button" data-c="clean" title="Limpiar formato">Limpiar</button>' +
-      '</div><div class="editor" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Cuerpo de la nota">' + (n.html || "<p><br></p>") + '</div>' +
+      '<label for="ed">Cuerpo de la nota</label><textarea id="ed"></textarea>' +
+      '<p class="hint">Colocá el cursor donde quieras insertarlo, tocá el botón y pegá el link</p><div class="row" id="ins" style="flex-wrap:wrap">' +
+      [["youtube","YouTube"],["x","Post de X"],["facebook","Post de Facebook"],["instagram","Post de Instagram"],["tiktok","TikTok"],["spotify","Spotify"],["soundcloud","SoundCloud"],["maps","Google Maps"],["hr","Separador"],["caja","Caja destacada"],["img","Subir imagen"]].map(function (b) { return '<button type="button" class="btn sm" data-ins="' + b[0] + '">' + b[1] + '</button>'; }).join("") +
+      '</div><input type="file" id="insf" accept="image/jpeg,image/png,image/webp" hidden>' +
       '<div class="editor-footer"><span class="word-count" id="wc">0 palabras · 0 min lectura</span></div>' +
       '<p class="err" id="ne"></p><div class="row"><button class="btn p" type="submit">' + (isNew ? "Publicar" : "Guardar cambios") + '</button>' + (!isNew && n.base && n.estado === "Editada" ? '<button class="btn" type="button" id="rs">Restaurar original</button>' : "") + '</div></form>';
     imageField($("#img"), imagen, function (u) { imagen = u; });
@@ -227,25 +142,45 @@ setF(ini);
 $("#pfut").checked = Date.parse(n.fechaPublicacion || n.fecha) > Date.now();
 $("#pnow").onclick = function () { setF(); $("#pya").checked = true; };
 
-    var ed = $("#ed"); try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) { /* ok */ }
-    function auto() { if (!catAuto) return; var c = detect($("#nt").value + " " + $("#nr").value + " " + ed.textContent); $("#nc").value = c; $("#ch").textContent = "Detectada automáticamente: " + catName(c) + ". Podés cambiarla."; }
-    $("#nt").oninput = auto; $("#nr").oninput = auto; ed.oninput = auto; $("#nc").onchange = function () { catAuto = false; $("#ch").textContent = ""; };
-    if (catAuto) auto();
-    ed.addEventListener("paste", function (e) { e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
-    function updateWordCount() { var t = ed.textContent.trim(); var w = t ? t.split(/\s+/).length : 0; var m = Math.max(1, Math.ceil(w / 200)); $("#wc").textContent = w + " palabras · " + m + " min lectura"; }
-    ed.addEventListener("input", updateWordCount); updateWordCount();
-    v.querySelectorAll(".tb button").forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () {
-      ed.focus(); var c = b.dataset.c, v = b.dataset.value, X = function (a, p) { document.execCommand(a, false, p); };
-      if (c === "formatBlock" && v) X("formatBlock", "<" + v + ">"); else if (c === "keyFact") { X("insertHTML", '<div class="key-fact" style="background:#FFF3E0;border-left:4px solid #F97316;padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0;font-size:0.95rem;line-height:1.6"><strong style="color:#C2410C">Dato Clave:</strong> <span style="color:#78350F">Escribí el dato aquí</span></div>'); }
-      else if (c === "insertYouTube") { var u = prompt("URL del video de YouTube (https://youtu.be/… o https://www.youtube.com/watch?v=…)"); if (u) { var m = u.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([^&?#]+)/); if (m) X("insertHTML", '<figure class="video-container" style="margin:16px 0;max-width:100%"><iframe width="560" height="315" src="https://www.youtube.com/embed/' + m[1] + '" title="Video de YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:auto;aspect-ratio:16/9;border-radius:8px"></iframe></figure>'); else toast("URL de YouTube no válida", true); } }
-      else if (c === "insertImage") { var u = prompt("URL de la imagen (https://…)"); if (u && /^https?:\/\//i.test(u)) X("insertHTML", '<figure style="margin:16px 0;text-align:center"><img src="' + u + '" alt="" style="max-width:100%;height:auto;border-radius:8px"><figcaption style="font-size:0.8rem;color:var(--m);margin-top:6px">Pie de foto</figcaption></figure>'); else if (u) toast("La URL debe empezar con https://", true); }
-      else if (c === "createLink") { var u = prompt("Dirección del enlace (https://…)"); if (u && /^(https?:\/\/|mailto:)/i.test(u.trim())) X("createLink", u.trim()); else if (u) toast("El enlace debe empezar con https://", true); }
-      else if (c === "clean") { X("removeFormat"); X("formatBlock", "<p>"); } else X(c);
+    Object.keys(CKEDITOR.instances).forEach(function (k) { CKEDITOR.instances[k].destroy(true); });
+    CKEDITOR.config.versionCheck = false;
+    CKEDITOR.addCss(".caja-destacada-nota{background:#FFF3E0;color:#78350F;border-left:4px solid #F97316;padding:12px 16px;margin:12px 0}");
+    var listo = false, editor = CKEDITOR.replace("ed", {
+      language: "es", height: 360, allowedContent: true, entities: false, entities_latin: false,
+      toolbar: [
+        ["Source","Save","NewPage","Preview","Print","Cut","Copy","Paste","PasteText","PasteFromWord","Undo","Redo","Find","Replace","SelectAll","Scayt","Form","Checkbox","Radio","TextField","Textarea","Select","Button","ImageButton","HiddenField"], "/",
+        ["Bold","Italic","Underline","Strike","Subscript","Superscript","RemoveFormat","NumberedList","BulletedList","Outdent","Indent","Blockquote","CreateDiv","JustifyLeft","JustifyCenter","JustifyRight","JustifyBlock","BidiLtr","BidiRtl","Link","Unlink","Anchor","Image","Table","HorizontalRule","Smiley","SpecialChar","PageBreak","Iframe"], "/",
+        ["Styles","Format","Font","FontSize","TextColor","BGColor","Maximize","ShowBlocks","About"]
+      ],
+      format_tags: "p;h1;h2;h3;h4",
+      font_names: "Arial/Arial, Helvetica, sans-serif;Times New Roman/Times New Roman, Times, serif;Georgia/Georgia, serif;Verdana/Verdana, Geneva, sans-serif;Roboto/Roboto, sans-serif;Tahoma/Tahoma, Geneva, sans-serif",
+      fontSize_sizes: "12/12px;14/14px;16/16px;18/18px;20/20px;24/24px;28/28px;32/32px;36/36px",
+      contentsCss: [CKEDITOR.basePath + "contents.css", "https://googleapis.com"]
+    });
+    function texto() { return editor.getData().replace(/<[^>]*>|&nbsp;/g, " ").trim(); }
+    function auto() { if (!catAuto) return; var c = detect($("#nt").value + " " + $("#nr").value + " " + (listo ? texto() : "")); $("#nc").value = c; $("#ch").textContent = "Detectada automáticamente: " + catName(c) + ". Podés cambiarla."; }
+    function updateWordCount() { var t = texto(), w = t ? t.split(/\s+/).length : 0; $("#wc").textContent = w + " palabras · " + Math.max(1, Math.ceil(w / 200)) + " min lectura"; }
+    editor.on("instanceReady", function () { editor.setData(n.html || "", { callback: function () { listo = true; updateWordCount(); auto(); editor.on("change", function () { updateWordCount(); auto(); }); } }); });
+    editor.on("save", function (e) { e.cancel(); $("#nf").requestSubmit(); });
+    $("#nt").oninput = auto; $("#nr").oninput = auto; $("#nc").onchange = function () { catAuto = false; $("#ch").textContent = ""; };
+    function insertar(h) { if (editor.mode !== "wysiwyg") return toast("Salí de la vista «Fuente HTML» para insertar.", true); editor.focus(); editor.insertHtml(h); }
+    v.querySelectorAll("[data-ins]").forEach(function (b) { b.onclick = function () {
+      var t = b.dataset.ins;
+      if (t === "hr") return insertar("<hr>");
+      if (t === "caja") return insertar('<div class="caja-destacada-nota">Dato clave...</div>');
+      if (t === "img") return $("#insf").click();
+      var u = (prompt("Pegá el link de " + b.textContent) || "").trim(); if (!u) return;
+      if (!/^https?:\/\//i.test(u)) return toast("El enlace debe empezar con https://", true);
+      insertar("<p>[" + t + "]" + esc(u) + "[/" + t + "]</p>");
     }; });
+    $("#insf").onchange = function () {
+      var f = this.files[0]; if (!f) return; this.value = ""; toast("Subiendo imagen…");
+      shrink(f).then(function (d) { return api("POST", "/api/admin/upload", { dataUrl: d }); }).then(function (r) { insertar('<img src="' + esc(r.url) + '" alt="" style="max-width:100%;height:auto;">'); toast("Imagen subida ✓"); }).catch(function (e) { toast(e.message, true); });
+    };
     $("#bk").onclick = function () { render(); };
     if ($("#rs")) $("#rs").onclick = function () { save("news", (D.kv.news || []).filter(function (o) { return o.id !== n.id; }), "Versión original restaurada").then(render); };
     $("#nf").onsubmit = function (e) {
-      e.preventDefault(); var title = $("#nt").value.trim(); if (title.length < 3) { $("#ne").textContent = "Escribí el título."; return; }
+      e.preventDefault(); if (!listo) { $("#ne").textContent = "El editor todavía está cargando."; return; } var title = $("#nt").value.trim(); if (title.length < 3) { $("#ne").textContent = "Escribí el título."; return; }
       var id = n.id || (title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90) + "-" + Date.now().toString(36).slice(-4));
 var cuando = getF(), futuro = $("#pfut").checked;
 if (!cuando) { $("#ne").textContent = "La fecha no es válida."; return; }
@@ -253,7 +188,7 @@ if (futuro && cuando <= Date.now()) { $("#ne").textContent = "Para programar, el
 if (!futuro && cuando > Date.now()) cuando = new Date();
 var cat = $("#nc").value, iso = cuando.toISOString();
 var extras = Array.from(v.querySelectorAll(".cx")).map(function (s) { return s.value; }).filter(function (c, i, a) { return c && c !== cat && a.indexOf(c) === i; });
-var item = { id: id, title: title, resumen: $("#nr").value.trim(), categoria: cat, categoriasExtras: extras, fecha: iso, fechaPublicacion: iso, destacada: $("#ndest").checked, ultimaHora: $("#nuh").checked, imagen: imagen, html: ed.innerHTML };
+var item = { id: id, title: title, resumen: $("#nr").value.trim(), categoria: cat, categoriasExtras: extras, fecha: iso, fechaPublicacion: iso, destacada: $("#ndest").checked, ultimaHora: $("#nuh").checked, imagen: imagen, html: editor.getData() };
 var kv = (D.kv.news || []).filter(function (o) { return o.id !== id; }); kv.push(item);
 save("news", kv, futuro ? "Noticia programada ✓" : isNew ? "Noticia publicada ✓" : "Cambios guardados ✓").then(render).catch(function (er) { $("#ne").textContent = er.message; });
     };

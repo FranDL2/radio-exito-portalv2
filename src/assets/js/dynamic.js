@@ -122,7 +122,40 @@ var mine = list.filter(function (n) { return n.categoria === m[1] || (n.categori
   }
 
   /* --- Nota creada o editada desde el panel (/noticia/?s=...) ------------------------ */
-  function article() {
+  function embedFrame(tipo, raw) {
+  var u; try { u = new URL(raw); } catch (e) { return ""; }
+  if (!/^https?:$/.test(u.protocol)) return "";
+  var h = u.hostname.replace(/^(www|m)\./, ""), p = u.pathname, m, src = "", alto = 0, q;
+  if (tipo === "youtube") { m = h === "youtu.be" ? /^\/([\w-]{11})/.exec(p) : h === "youtube.com" && (/^\/(?:shorts|live|embed)\/([\w-]{11})/.exec(p) || /^([\w-]{11})$/.exec(u.searchParams.get("v") || "")); if (m) src = "https://youtube.com" + m[1]; }
+  else if (tipo === "x") { m = /^(x|twitter)\.com$/.test(h) && /\/status\/(\d+)/.exec(p); if (m) { src = "https://twitter.com" + m[1]; alto = 600; } }
+  else if (tipo === "facebook") { if (h === "facebook.com" || h === "fb.watch") { src = "https://facebook.com" + (h === "fb.watch" || /\/(videos|watch|reel)\b/.test(p) ? "video" : "post") + ".php?show_text=true&width=500&href=" + encodeURIComponent(u.href); alto = 600; } }
+  else if (tipo === "instagram") { m = h === "instagram.com" && /\/(p|reel|tv)\/([\w-]+)/.exec(p); if (m) { src = "https://instagram.com" + m[1] + "/" + m[2] + "/embed"; alto = 640; } }
+  else if (tipo === "tiktok") { m = h === "tiktok.com" && /\/video\/(\d+)/.exec(p); if (m) { src = "https://tiktok.com" + m[1]; alto = 740; } }
+  else if (tipo === "spotify") { m = h === "https://spotify.com" && /\/(track|album|playlist|episode|show|artist)\/(\w+)/.exec(p); if (m) { src = "https://spotify.com" + m[1] + "/" + m[2]; alto = /track|episode/.test(m[1]) ? 152 : 352; } }
+  else if (tipo === "soundcloud") { if (h === "soundcloud.com") { src = "https://soundcloud.com" + encodeURIComponent(u.href); alto = 166; } }
+  else if (/^(maps\.)?google\.[a-z.]+$/.test(h)) {
+    if (p.indexOf("/maps/embed") === 0) src = u.href;
+    else {
+      m = /!3d(-?[\d.]+)!4d(-?[\d.]+)/.exec(u.href); q = m && m[1] + "," + m[2];
+      if (!q && (m = /\/maps\/(?:place|search)\/([^/@]+)/.exec(p))) try { q = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {}
+      q = q || u.searchParams.get("q") || u.searchParams.get("query") || ((m = /@(-?[\d.]+,-?[\d.]+)/.exec(p)) && m[1]);
+      if (q) src = "https://google.com" + encodeURIComponent(q);
+    }
+    alto = 400;
+  }
+  if (!src) return "";
+  return '<div class="embed embed-' + tipo + '"><iframe src="' + esc(src) + '" title="' + tipo + '"' + (alto ? ' height="' + alto + '"' : "") + ' loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>';
+}
+function embeds(html) {
+  var T = "youtube|x|facebook|instagram|tiktok|spotify|soundcloud|maps", t = document.createElement("textarea");
+  return String(html || "")
+    .replace(new RegExp("<p[^>]*>(?:\\s|&nbsp;)*(\\[(" + T + ")\\][\\s\\S]*?\\[/\\2\\])(?:\\s|&nbsp;)*</p>", "gi"), "function article(")
+    .replace(new RegExp("\\[(" + T + ")\\]([\\s\\S]*?)\\[/\\1\\]", "gi"), function (all, tipo, inner) {
+      t.innerHTML = inner.replace(/<[^>]*>/g, ""); var url = t.value.trim();
+      return embedFrame(tipo.toLowerCase(), url) || (/^https?:\/\//i.test(url) ? '<p><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Ver contenido</a></p>' : all);
+    });
+}
+function article() {
     var box = document.getElementById("dyn-article"); if (!box) return;
     var id = new URLSearchParams(location.search).get("s"), n = (data.news || []).filter(function (x) { return x.id === id; })[0];
     if (!n) { box.innerHTML = '<div class="container list-section"><p class="empty-state">No encontramos esta noticia. <a href="/noticias/">Ver todas las noticias</a>.</p></div>'; return; }
@@ -133,7 +166,7 @@ var mine = list.filter(function (n) { return n.categoria === m[1] || (n.categori
       (n.ultimaHora ? '<span class="card-tag-row"><span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span></span>' : "") +
       '<h1>' + esc(n.title) + '</h1>' + (n.resumen ? '<p class="article-lead">' + esc(n.resumen) + '</p>' : "") + '<p class="article-meta"><time datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></p>' +
       (n.imagen ? '<img class="article-cover" src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="1200" height="675">' : "") + '</div>' +
-      '<div class="container article-body">' + n.html +   // ya viene saneado por el servidor
+      '<div class="container article-body">' + embeds(n.html) +   // ya viene saneado por el servidor
       '<div class="share-row"><span class="share-label">Compartir</span><a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://api.whatsapp.com/send?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' +
       '<a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '">Facebook</a>' +
       '<a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(n.title) + '&url=' + encodeURIComponent(url) + '">X</a></div></div>' +
