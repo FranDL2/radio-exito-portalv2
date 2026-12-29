@@ -1508,3 +1508,10 @@ html.sheet-open { overflow: hidden; }
   .portal-layout-section .news-grid,.portal-layout-section .news-grid-2{grid-template-columns:1fr!important}
   .section-right-col{grid-template-columns:1fr}
 }
+
+/* === NOTICIAS ANCHO COMPLETO === */
+.page-head .container,.list-section{width:100%!important;max-width:none!important;margin:0!important;padding-left:24px!important;padding-right:24px!important}
+.list-section .news-grid{width:100%!important;max-width:none!important}
+@media(max-width:768px){
+  .page-head .container,.list-section{padding-left:16px!important;padding-right:16px!important}
+}

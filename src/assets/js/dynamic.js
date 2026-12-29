@@ -559,3 +559,86 @@ function article() {
     obs.observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+
+
+/* === REHIDRATACIÓN DE SECCIÓN Y RADIO EN NÚMEROS EN NAVEGACIÓN SPA === */
+(function rehydrateSectionAndStats() {
+  function runStatsFallback() {
+    var ta = document.querySelector(".stat-num.tiempo-aire");
+    if (ta && !ta.textContent.trim()) {
+      var start = new Date("2020-01-01T00:00:00-03:00");
+      var years = Math.max(1, Math.floor((Date.now() - start.getTime()) / (365.25 * 86400000)));
+      ta.textContent = "+" + years + (ta.getAttribute("data-suffix") || " años");
+    }
+    document.querySelectorAll(".stat-num[data-stat]").forEach(function (el) {
+      var target = el.getAttribute("data-stat");
+      var suf = el.getAttribute("data-suffix") || "";
+      var cur = el.textContent.replace(/[^0-9]/g, "");
+      if (target && (!cur || cur === "0") && target !== "0") {
+        el.textContent = target + suf;
+      }
+    });
+  }
+
+  function ensureSectionCards() {
+    var m = /^\/seccion\/([^\/]+)\/?$/.exec(location.pathname);
+    var sg = m && document.querySelector(".portal-main .news-grid");
+    if (!sg) return;
+    var slug = decodeURIComponent(m[1]);
+
+    function paint(list) {
+      if (!Array.isArray(list) || !list.length) return;
+      var mine = list.filter(function (n) {
+        return n && (n.categoria === slug || (Array.isArray(n.categoriasExtras) && n.categoriasExtras.indexOf(slug) !== -1));
+      });
+      if (!mine.length) return;
+      var curCards = sg.querySelectorAll(".news-card").length;
+      if (curCards >= mine.length && sg.dataset.secHydrated === slug) return;
+      sg.dataset.secHydrated = slug;
+      sg.innerHTML = mine.map(function (n) {
+        var href = n.url || ("/noticia/?id=" + encodeURIComponent(n.id));
+        var img = n.imagen ? '<img src="' + String(n.imagen).replace(/"/g, "&quot;") + '" alt="" loading="lazy">' : '';
+        var tag = (window.RE_CATS || []).filter(function (c) { return c.slug === (n.categoria || slug); })[0];
+        var tagName = tag ? tag.nombre : slug;
+        return '<article class="news-card"><a class="card-link" href="' + String(href).replace(/"/g, "&quot;") + '">' +
+          '<div class="card-media">' + img + '<span class="card-tag">' + String(tagName).replace(/</g, "&lt;") + '</span></div>' +
+          '<div class="card-body"><h3>' + String(n.title || "").replace(/</g, "&lt;") + '</h3>' +
+          (n.resumen ? '<p>' + String(n.resumen).replace(/</g, "&lt;") + '</p>' : '') +
+          '</div></a></article>';
+      }).join("");
+      var lead = document.querySelector(".section-head-inline .lead");
+      if (lead) lead.textContent = mine.length + (mine.length === 1 ? " noticia" : " noticias") + " en esta sección, más recientes primero.";
+    }
+
+    try {
+      var cached = JSON.parse(localStorage.getItem("re_cache_news") || "null");
+      if (Array.isArray(cached) && cached.length) paint(cached);
+    } catch (e) {}
+
+    fetch("/api/public", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && Array.isArray(d.news) && d.news.length) {
+          try { localStorage.setItem("re_cache_news", JSON.stringify(d.news)); } catch (e) {}
+          paint(d.news);
+        }
+      })
+      .catch(function () {});
+  }
+
+  function boot() {
+    ensureSectionCards();
+    setTimeout(runStatsFallback, 1400);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  window.addEventListener("pageshow", boot);
+  window.addEventListener("popstate", function () { setTimeout(boot, 120); });
+  if (typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(function () {
+      if (document.querySelector(".portal-main .news-grid")) ensureSectionCards();
+      if (document.querySelector(".stats")) setTimeout(runStatsFallback, 1400);
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
