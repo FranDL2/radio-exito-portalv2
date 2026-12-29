@@ -404,3 +404,86 @@ function article() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
 })();
+
+
+/* === SINCRONIZACIÓN DE CATEGORÍAS DINÁMICAS (MANTENIENDO TAPAS DE DIARIOS) === */
+(function syncDynamicCategories() {
+  function escCat(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function applyCats(cats, newsList) {
+    if (!Array.isArray(cats) || !cats.length) return;
+    var clean = cats.filter(function (c) { return c && c.slug && c.slug !== "tapas-de-diarios"; });
+    if (!clean.length) return;
+    window.RE_CATS = clean;
+
+    document.querySelectorAll('a[href="/tapas-de-diarios.html"]').forEach(function (tapasLink) {
+      var li = tapasLink.closest("li");
+      var ul = li && li.parentElement;
+      if (!ul || ul.dataset.catsSynced === "1") return;
+      ul.dataset.catsSynced = "1";
+      var isDesktop = !!tapasLink.querySelector(".lh");
+      ul.innerHTML = clean.map(function (c) {
+        var href = "/seccion/" + encodeURIComponent(c.slug) + "/";
+        var active = location.pathname === href ? ' aria-current="page"' : "";
+        var inner = isDesktop ? '<span class="lh">' + escCat(c.nombre) + '</span>' : escCat(c.nombre);
+        return '<li><a href="' + href + '"' + active + '>' + inner + '</a></li>';
+      }).join("") +
+      '<li><a href="/tapas-de-diarios.html"' + (location.pathname === "/tapas-de-diarios.html" ? ' aria-current="page"' : "") + '>' +
+        (isDesktop ? '<span class="lh">Tapas de diarios</span>' : 'Tapas de diarios') +
+      '</a></li>';
+    });
+
+    document.querySelectorAll('footer a[href="/tapas-de-diarios.html"]').forEach(function (fTapas) {
+      var box = fTapas.parentElement;
+      if (!box || box.dataset.catsSynced === "1") return;
+      box.dataset.catsSynced = "1";
+      box.querySelectorAll('a[href^="/seccion/"]').forEach(function (a) { a.remove(); });
+      clean.forEach(function (c) {
+        var a = document.createElement("a");
+        a.href = "/seccion/" + encodeURIComponent(c.slug) + "/";
+        a.textContent = c.nombre;
+        box.insertBefore(a, fTapas);
+      });
+    });
+
+    var secGrid = document.getElementById("dyn-sec-grid");
+    var secTitle = document.getElementById("dyn-sec-title");
+    if (secGrid && secTitle) {
+      var m = location.pathname.match(/^\/seccion\/([^\/]+)\/?$/);
+      var slug = m ? decodeURIComponent(m[1]) : "";
+      var found = clean.filter(function (c) { return c.slug === slug; })[0];
+      secTitle.textContent = found ? found.nombre : (slug || "Sección");
+      document.title = (found ? found.nombre : slug) + " — Radio Éxito 105.1";
+      var items = (newsList || []).filter(function (n) {
+        return n && (n.categoria === slug || (Array.isArray(n.categoriasExtras) && n.categoriasExtras.indexOf(slug) !== -1));
+      });
+      if (!items.length) {
+        secGrid.innerHTML = '<p class="muted">Todavía no hay noticias publicadas en esta sección.</p>';
+      } else {
+        secGrid.innerHTML = items.map(function (n) {
+          var href = n.url || ("/noticia/?id=" + encodeURIComponent(n.id));
+          var img = n.imagen ? '<img src="' + escCat(n.imagen) + '" alt="" loading="lazy" style="width:100%;height:190px;object-fit:cover">' : '';
+          return '<article class="news-card"><a href="' + escCat(href) + '">' + img +
+            '<div class="news-card-body"><span class="card-tag">' + escCat(found ? found.nombre : slug) + '</span>' +
+            '<h3>' + escCat(n.title || "") + '</h3></div></a></article>';
+        }).join("");
+      }
+    }
+  }
+
+  function run() {
+    fetch("/api/public", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) {
+        if (d && Array.isArray(d.categorias) && d.categorias.length) {
+          applyCats(d.categorias, d.news || []);
+        } else if (document.getElementById("dyn-sec-grid")) {
+          applyCats(window.RE_CATS || [], (d && d.news) || []);
+        }
+      })
+      .catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+})();

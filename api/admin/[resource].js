@@ -8,7 +8,7 @@ const rid = () => crypto.randomBytes(6).toString("hex");
 
 const VALID = {
   async news(v, req) {
-    const cats = (await seed(req)).categorias.map((c) => c.slug);
+    const kvCats = await store.get("re:categorias"); const baseCats = (await seed(req)).categorias; const activeCats = Array.isArray(kvCats) && kvCats.length ? kvCats : baseCats; const cats = activeCats.map((c) => c.slug);
     return arr(v, 400).map((n) => {
       const id = String(n.id || "");
       if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(id)) throw new Error("Identificador de nota inválido.");
@@ -18,6 +18,18 @@ const VALID = {
       const title = S.text(n.title, 200); if (title.length < 3) throw new Error("Falta el título de una nota.");
       return { id, title, resumen: S.text(n.resumen, 500), categoria: n.categoria, fecha: fecha.toISOString(), destacada: !!n.destacada, ultimaHora: !!n.ultimaHora, imagen: S.safeUrl(n.imagen), html: S.html(n.html) };
     });
+  },
+  async categorias(v) {
+    const out = [], seen = new Set();
+    arr(v, 50).forEach((c) => {
+      const nombre = S.text(c && c.nombre, 60).trim();
+      const slug = String((c && c.slug) || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+      if (!nombre || !slug || slug === "tapas-de-diarios" || seen.has(slug)) return;
+      seen.add(slug);
+      out.push({ nombre, slug });
+    });
+    if (!out.length) throw new Error("Debe quedar al menos una categoría activa.");
+    return out;
   },
   async sponsors(v) {
     return arr(v, 60).map((s, i) => ({ id: String(s.id || rid()).slice(0, 30), nombre: S.text(s.nombre, 80), imagen: S.safeUrl(s.imagen), url: S.safeUrl(s.url), activo: s.activo !== false, orden: parseInt(s.orden, 10) || i, posicion: "home" })).filter((s) => s.imagen);

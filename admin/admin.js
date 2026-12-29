@@ -80,7 +80,18 @@
     kv.forEach(function (o) { if (o.deleted) { if (map[o.id]) map[o.id].eliminada = true; } else map[o.id] = Object.assign({}, map[o.id] || {}, o, { base: !!map[o.id], estado: map[o.id] ? "Editada" : "Nueva" }); });
     return Object.keys(map).map(function (k) { return map[k]; }).filter(function (n) { return !n.eliminada; }).sort(function (a, b) { return a.fecha < b.fecha ? 1 : -1; });
   }
-  var catName = function (s) { var c = D.seed.categorias.filter(function (x) { return x.slug === s; })[0]; return c ? c.nombre : s; };
+  function getCats() {
+    var list = Array.isArray(D.kv.categorias) && D.kv.categorias.length ? D.kv.categorias : D.seed.categorias;
+    return list.filter(function (c) { return c && c.slug !== "tapas-de-diarios"; });
+  }
+  function slugifyCat(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  }
+  var catName = function (s) {
+    if (s === "tapas-de-diarios") return "Tapas de diarios";
+    var c = getCats().filter(function (x) { return x.slug === s; })[0];
+    return c ? c.nombre : s;
+  };
   function vNews(v) {
     var list = allNews();
     v.innerHTML = '<div class="bar"><h2 style="margin:0">Noticias <small class="hint">(' + list.length + ')</small></h2><span class="sp"></span><button class="btn p" id="nn">+ Nueva noticia</button></div>' +
@@ -100,7 +111,7 @@
 
     v.innerHTML = '<div class="bar"><h2 style="margin:0">' + (isNew ? "Nueva noticia" : "Editar noticia") + '</h2><span class="sp"></span><button class="btn" id="bk">← Volver</button></div><form class="card" id="nf" novalidate>' +
       '<label for="nt">Título</label><input id="nt" type="text" maxlength="200" value="' + esc(n.title) + '" required><label for="nr">Copete</label><textarea id="nr" maxlength="500" style="min-height:70px">' + esc(n.resumen) + '</textarea>' +
-      '<div class="g2"><div><label for="nc">Categoría / Sección</label><select id="nc">' + D.seed.categorias.map(function (c) { return '<option value="' + c.slug + '"' + (c.slug === n.categoria ? " selected" : "") + '>' + esc(c.nombre) + '</option>'; }).join("") + '</select><p class="hint" id="ch">' + (catAuto ? "Detectada automáticamente según el texto. Podés cambiarla." : "") + '</p></div><div><label for="nd">Fecha y hora</label><input id="nd" type="datetime-local" value="' + arTime(n.fecha) + '"></div></div>' +
+      '<div class="g2"><div><label for="nc">Categoría / Sección</label><select id="nc">' + getCats().map(function (c) { return '<option value="' + c.slug + '"' + (c.slug === n.categoria ? " selected" : "") + '>' + esc(c.nombre) + '</option>'; }).join("") + '</select><p class="hint" id="ch">' + (catAuto ? "Detectada automáticamente según el texto. Podés cambiarla." : "") + '</p></div><div><label for="nd">Fecha y hora</label><input id="nd" type="datetime-local" value="' + arTime(n.fecha) + '"></div></div>' +
       '<label class="chk"><input id="ndest" type="checkbox"' + (n.destacada ? " checked" : "") + '> Destacada (aparece en «Noticias destacadas»)</label><label class="chk"><input id="nuh" type="checkbox"' + (n.ultimaHora ? " checked" : "") + '> Marcar como «Última hora»</label><div id="img"></div>' +
       '<label for="ed">Cuerpo de la nota</label><textarea id="ed"></textarea>' +
       '<p class="hint">Colocá el cursor donde quieras insertarlo, tocá el botón y pegá el link</p><div class="row" id="ins" style="flex-wrap:wrap">' +
@@ -121,6 +132,57 @@ function addCat(val) {
 }
 (n.categoriasExtras || []).forEach(addCat);
 $("#cxa").onclick = function () { addCat(); };
+nc.parentNode.insertAdjacentHTML("beforeend",
+  '<div style="margin-top:12px;padding:10px;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(148,163,184,.05)">' +
+    '<label style="margin:0 0 6px;font-size:12.5px">Administrar secciones / categorías (Tapas de diarios siempre se mantiene)</label>' +
+    '<div class="row" style="gap:6px;margin-bottom:8px">' +
+      '<input id="new-cat-name" type="text" maxlength="50" placeholder="Nueva categoría (ej: Agro, Turismo...)" style="margin:0;flex:1">' +
+      '<button type="button" class="btn sm p" id="btn-add-cat">+ Crear</button>' +
+    '</div>' +
+    '<div id="cat-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>' +
+  '</div>'
+);
+function syncCatSelects(selectSlug) {
+  var cats = getCats(), curMain = selectSlug || nc.value;
+  var opts = cats.map(function (c) { return '<option value="' + esc(c.slug) + '">' + esc(c.nombre) + '</option>'; }).join("");
+  nc.innerHTML = opts;
+  if (cats.some(function (c) { return c.slug === curMain; })) nc.value = curMain;
+  document.querySelectorAll("select.cx").forEach(function (s) {
+    var prev = s.value;
+    s.innerHTML = '<option value="">— Elegir —</option>' + opts;
+    if (cats.some(function (c) { return c.slug === prev; })) s.value = prev;
+  });
+  var chips = $("#cat-chips");
+  if (chips) {
+    chips.innerHTML = cats.map(function (c) {
+      return '<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;background:rgba(148,163,184,.14)">' +
+        esc(c.nombre) +
+        '<button type="button" data-del-cat="' + esc(c.slug) + '" title="Quitar categoría" style="background:none;border:0;color:#f87171;font-weight:800;cursor:pointer;padding:0 2px;font-size:14px;line-height:1">×</button>' +
+      '</span>';
+    }).join("") + '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;opacity:.65;border:1px dashed rgba(148,163,184,.35)">Tapas de diarios (fijo)</span>';
+    chips.querySelectorAll("[data-del-cat]").forEach(function (btn) {
+      btn.onclick = function () {
+        var slug = btn.getAttribute("data-del-cat"), current = getCats();
+        if (current.length <= 1) return toast("Debe quedar al menos una categoría.", true);
+        var target = current.filter(function (x) { return x.slug === slug; })[0];
+        if (!target || !confirm("¿Quitar la categoría «" + target.nombre + "» del menú y del panel?")) return;
+        var next = current.filter(function (x) { return x.slug !== slug; });
+        save("categorias", next, "Categoría eliminada").then(function () { D.kv.categorias = next; syncCatSelects(); }).catch(function () {});
+      };
+    });
+  }
+}
+syncCatSelects(n.categoria);
+$("#btn-add-cat").onclick = function () {
+  var inp = $("#new-cat-name"), nombre = inp.value.trim();
+  if (!nombre) return;
+  var slug = slugifyCat(nombre);
+  if (!slug || slug === "tapas-de-diarios") return toast("Nombre no válido.", true);
+  var current = getCats().slice();
+  if (current.some(function (c) { return c.slug === slug; })) { inp.value = ""; syncCatSelects(slug); return toast("Esa categoría ya existía."); }
+  current.push({ nombre: nombre, slug: slug });
+  save("categorias", current, "Categoría «" + nombre + "» creada").then(function () { D.kv.categorias = current; inp.value = ""; syncCatSelects(slug); }).catch(function () {});
+};
 
 var F = ["pa", "pm", "pd", "ph", "pi"], ini = n.fechaPublicacion || n.fecha, anio = new Date().getFullYear();
 function pad(x) { return (x < 10 ? "0" : "") + x; }
