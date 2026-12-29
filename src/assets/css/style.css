@@ -1515,3 +1515,19 @@ html.sheet-open { overflow: hidden; }
 @media(max-width:768px){
   .page-head .container,.list-section{padding-left:16px!important;padding-right:16px!important}
 }
+
+/* === PUBLICIDAD GRILLA 3 COLUMNAS === */
+.pub-ads-band{padding:28px 24px 64px;width:100%}
+.pub-ads-wrap{max-width:1360px;margin:0 auto}
+.pub-ads-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;justify-content:center}
+.pub-ad-card{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:var(--surface,#14171f);border:2px solid rgba(255,255,255,.1);box-shadow:0 10px 28px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .28s ease,box-shadow .28s ease}
+.pub-ad-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.pub-ad-card:hover,.pub-ad-card:focus-visible{transform:translateY(-4px) scale(1.03);border-color:#ff5a1f;box-shadow:0 16px 36px rgba(255,90,31,.32),0 0 0 2px rgba(255,90,31,.45);z-index:2;outline:none}
+.pub-ad-card:hover img{transform:scale(1.02)}
+@media(max-width:1024px){
+  .pub-ads-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+}
+@media(max-width:640px){
+  .pub-ads-band{padding:20px 16px 48px}
+  .pub-ads-grid{grid-template-columns:1fr;gap:18px}
+}

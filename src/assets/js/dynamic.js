@@ -636,3 +636,61 @@ function article() {
     obs.observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+
+
+/* === GRILLA INTERACTIVA DE PUBLICIDADES EN /publicidad.html === */
+(function syncPublicidadesGrid() {
+  function escPub(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function paintPubs(list) {
+    var band = document.getElementById("pub-ads-band");
+    var grid = document.getElementById("pub-ads-grid");
+    if (!band || !grid) return;
+    var active = (Array.isArray(list) ? list : [])
+      .filter(function (s) { return s && s.imagen && s.activo !== false; })
+      .sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
+    if (!active.length) {
+      band.hidden = true;
+      return;
+    }
+    band.hidden = false;
+    grid.innerHTML = active.map(function (s) {
+      var img = '<img src="' + escPub(s.imagen) + '" alt="' + escPub(s.nombre || "Auspiciante") + '" loading="lazy" decoding="async">';
+      if (s.url) {
+        return '<a class="pub-ad-card" href="' + escPub(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escPub(s.nombre || "Visitar auspiciante") + '">' + img + '</a>';
+      }
+      return '<div class="pub-ad-card" aria-label="' + escPub(s.nombre || "Auspiciante") + '">' + img + '</div>';
+    }).join("");
+  }
+  function loadPubs() {
+    if (!document.getElementById("pub-ads-grid")) return;
+    try {
+      var c = JSON.parse(localStorage.getItem("re_cache_publicidades") || "null");
+      if (Array.isArray(c) && c.length) paintPubs(c);
+    } catch (e) {}
+    fetch("/api/public", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && Array.isArray(d.publicidades)) {
+          try { localStorage.setItem("re_cache_publicidades", JSON.stringify(d.publicidades)); } catch (e) {}
+          paintPubs(d.publicidades);
+        }
+      })
+      .catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadPubs);
+  else loadPubs();
+  window.addEventListener("pageshow", loadPubs);
+  window.addEventListener("popstate", function () { setTimeout(loadPubs, 100); });
+  if (typeof MutationObserver !== "undefined") {
+    var pObs = new MutationObserver(function () {
+      var g = document.getElementById("pub-ads-grid");
+      if (g && !g.dataset.pubBound) {
+        g.dataset.pubBound = "1";
+        loadPubs();
+      }
+    });
+    pObs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();

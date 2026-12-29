@@ -5,7 +5,7 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var app = $("#app"), D = null, tab = "noticias", user = "";
   var DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-  var TABS = [["noticias", "Noticias"], ["sponsors", "Sponsors y banners"], ["hero", "Banner principal"], ["programas", "Programación"], ["nosotros", "Nosotros"], ["equipo", "Equipo"], ["resenas", "Reseñas"], ["mensajes", "Mensajes"], ["stream", "Streaming"]];
+  var TABS = [["noticias", "Noticias"], ["sponsors", "Sponsors y banners"], ["publicidades", "Publicidades (sección)"], ["hero", "Banner principal"], ["programas", "Programación"], ["nosotros", "Nosotros"], ["equipo", "Equipo"], ["resenas", "Reseñas"], ["mensajes", "Mensajes"], ["stream", "Streaming"]];
 
   function api(method, path, body) {
     return fetch(path, { method: method, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Requested-With": "re-admin" }, body: body ? JSON.stringify(body) : undefined })
@@ -33,7 +33,7 @@
       '<nav class="tabs" role="tablist">' + TABS.map(function (t) { var n = t[0] === "resenas" ? pend : t[0] === "mensajes" ? unread : 0; return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (n ? '<span class="n">' + n + '</span>' : "") + '</button>'; }).join("") + '</nav><div class="wrap" id="view"></div>';
     $("#out").onclick = function () { api("POST", "/api/auth/logout").then(function () { loginView(); }); };
     app.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; api("GET", "/api/admin/data").then(function (d) { D = d; render(); }).catch(function (e) { if (e.status === 401) loginView(); else toast(e.message, true); }); }; });
-    ({ noticias: vNews, sponsors: vSponsors, hero: vHero, programas: vPrograms, nosotros: vNos, equipo: vTeam, resenas: vReviews, mensajes: vMsgs, stream: vStream })[tab]($("#view"));
+    ({ noticias: vNews, sponsors: vSponsors, publicidades: vPublicidades, hero: vHero, programas: vPrograms, nosotros: vNos, equipo: vTeam, resenas: vReviews, mensajes: vMsgs, stream: vStream })[tab]($("#view"));
   }
 
   /* ---------- Imágenes: subir archivo (se reduce y se guarda) o pegar URL, con vista previa ---------- */
@@ -278,6 +278,46 @@ save("news", kv, futuro ? "Noticia programada ✓" : isNew ? "Noticia publicada 
       var img = ""; imageField($("#si", box), "", function (u) { img = u; });
       $("#sc", box).onclick = function () { box.remove(); };
       $("#so", box).onclick = function () { if (!img || !$("#sn", box).value.trim()) { $("#se", box).textContent = "Falta el nombre o la imagen."; return; } list.push({ id: Math.random().toString(16).slice(2, 10), nombre: $("#sn", box).value.trim(), imagen: img, url: $("#su", box).value.trim(), activo: true, posicion: "home" }); draw(); };
+    }
+    draw();
+  }
+
+  /* ---------- Publicidades (sección Publicidad) ---------- */
+  function vPublicidades(v) {
+    var list = JSON.parse(JSON.stringify(D.kv.publicidades || []));
+    list.sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
+    function draw() {
+      v.innerHTML = '<div class="bar"><h2 style="margin:0">Publicidades (sección Publicidad)</h2><span class="sp"></span><button class="btn" id="pub-add">+ Agregar</button><button class="btn p" id="pub-sv">Guardar cambios</button></div><p>Estas imágenes se muestran en 3 columnas centradas dentro de la sección <strong>Publicidad</strong>. Al pasar el cursor se agrandan con brillo y al hacer clic abren la web del auspiciante.</p>' +
+        (list.length ? "" : '<p class="card">Todavía no cargaste publicidades para esta sección. Tocá <strong>+ Agregar</strong> para subir la primera.</p>') +
+        list.map(function (s, i) {
+          return '<div class="card" data-pi="' + i + '"><div class="row"><img class="thumb c" alt="" src="' + esc(s.imagen) + '"><div class="grow"><label>Nombre</label><input type="text" data-pf="nombre" value="' + esc(s.nombre) + '"></div><div class="grow"><label>Enlace web (opcional)</label><input type="url" data-pf="url" value="' + esc(s.url) + '" placeholder="https://…"></div></div><div class="row" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" data-pf="activo"' + (s.activo !== false ? " checked" : "") + '> Activo</label><span class="sp grow"></span><button class="btn sm" data-pm="-1"' + (i ? "" : " disabled") + '>↑</button><button class="btn sm" data-pm="1"' + (i < list.length - 1 ? "" : " disabled") + '>↓</button><button class="btn sm d" data-pd="1">Quitar</button></div></div>';
+        }).join("");
+      v.querySelectorAll("[data-pi]").forEach(function (c) {
+        var i = +c.dataset.pi;
+        c.querySelectorAll("[data-pf]").forEach(function (inp) {
+          inp.onchange = function () { list[i][inp.dataset.pf] = inp.type === "checkbox" ? inp.checked : inp.value.trim(); };
+        });
+        c.querySelectorAll("[data-pm]").forEach(function (b) {
+          b.onclick = function () { var j = i + +b.dataset.pm, t = list[i]; list[i] = list[j]; list[j] = t; draw(); };
+        });
+        c.querySelector("[data-pd]").onclick = function () { list.splice(i, 1); draw(); };
+      });
+      $("#pub-add").onclick = function () {
+        var box = document.createElement("div"); box.className = "card";
+        box.innerHTML = '<h3>Nueva publicidad</h3><label>Nombre del auspiciante</label><input type="text" id="psn"><div id="psi"></div><label>Enlace web al hacer clic (opcional)</label><input type="url" id="psu" placeholder="https://…"><p class="err" id="pse"></p><div class="row"><button class="btn p" id="pso">Agregar a la lista</button><button class="btn" id="psc">Cancelar</button></div>';
+        v.prepend(box);
+        var img = ""; imageField($("#psi", box), "", function (u) { img = u; });
+        $("#psc", box).onclick = function () { box.remove(); };
+        $("#pso", box).onclick = function () {
+          if (!img || !$("#psn", box).value.trim()) { $("#pse", box).textContent = "Falta el nombre o la imagen."; return; }
+          list.push({ id: Math.random().toString(16).slice(2, 10), nombre: $("#psn", box).value.trim(), imagen: img, url: $("#psu", box).value.trim(), activo: true });
+          draw();
+        };
+      };
+      $("#pub-sv").onclick = function () {
+        list.forEach(function (s, i) { s.orden = i; });
+        save("publicidades", list, "Publicidades guardadas ✓");
+      };
     }
     draw();
   }
