@@ -5,8 +5,10 @@ module.exports = async (req, res) => {
     const s = news ? await seed(req) : null;
 const porId = new Map((news || []).map((o) => [o.id, o]));
 const merged = news ? mergeNews(s.news, news).flatMap((n) => {
-  const o = porId.get(n.id || String(n.url).split("/").filter(Boolean).pop()) || {};
-  return Date.parse(o.fechaPublicacion) > Date.now() ? [] : [{ ...n, categoriasExtras: o.categoriasExtras || [], fechaPublicacion: o.fechaPublicacion }];
+  const slug = String(n.url || "").split("/").filter(Boolean).pop();
+  const o = porId.get(n.id) || porId.get(slug) || {};
+  const pubTime = Date.parse(o.fechaPublicacion || n.fecha);
+  return pubTime > Date.now() ? [] : [{ ...n, categoriasExtras: o.categoriasExtras || [], fechaPublicacion: o.fechaPublicacion || n.fecha }];
 }) : null;
     res.setHeader("Cache-Control", "max-age=0, must-revalidate");
     res.setHeader("Vercel-CDN-Cache-Control", "s-maxage=10, stale-while-revalidate=30");

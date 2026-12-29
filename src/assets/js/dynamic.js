@@ -266,7 +266,7 @@ var mine = list.filter(function (n) { return n.categoria === m[1] || (n.categori
     });
   }
 
-  function apply() { if (!data) return; if (Array.isArray(data.news)) data.news = data.news.filter(function (n) { return !(Date.parse(n.fechaPublicacion) > Date.now()); }); stream(); hero(); sponsors(); schedule(); weeklyCount(); nosotros(); team(); reviews(); news(); article(); }
+  function apply() { if (!data) return; if (Array.isArray(data.news)) data.news = data.news.filter(function (n) { return !(Date.parse(n.fechaPublicacion || n.fecha) > Date.now()); }); stream(); hero(); sponsors(); schedule(); weeklyCount(); nosotros(); team(); reviews(); news(); article(); }
 
   RE.register("dynamic", {
     init: function () {
