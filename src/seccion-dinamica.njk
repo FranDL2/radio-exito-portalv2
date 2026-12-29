@@ -3,10 +3,23 @@ layout: layouts/base.njk
 title: Sección
 permalink: /seccion-dinamica/index.html
 ---
-<div class="container">
-  <div class="section-bar" style="margin-top:24px">
-    <h1 id="dyn-sec-title" class="mt-0">Sección</h1>
-    <a class="link-arrow" href="/noticias/">Ver todas las noticias &rarr;</a>
+<div class="container portal-layout portal-layout-section">
+  <div class="portal-main">
+    <header class="section-head-inline">
+      <h1 id="dyn-sec-title">Sección</h1>
+      <p class="lead" id="dyn-sec-lead">Noticias más recientes primero.</p>
+    </header>
+    <div class="news-grid news-grid-2" id="dyn-sec-grid"></div>
   </div>
-  <div class="featured-news-grid-12" id="dyn-sec-grid"></div>
+  <div class="section-right-col">
+    {% include "partials/sidebar.njk" %}
+    <div class="mr-card-box">
+      <h2 class="mr-card-title">LO MÁS LEÍDO DEL MES</h2>
+      <div id="mr-month-cards" class="mr-card-list"></div>
+    </div>
+    <div class="mr-card-box">
+      <h2 class="mr-card-title">LO MÁS LEÍDO DEL AÑO</h2>
+      <div id="mr-year-cards" class="mr-card-list"></div>
+    </div>
+  </div>
 </div>
