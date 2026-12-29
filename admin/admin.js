@@ -155,7 +155,7 @@ $("#pnow").onclick = function () { setF(); $("#pya").checked = true; };
       format_tags: "p;h1;h2;h3;h4",
       font_names: "Arial/Arial, Helvetica, sans-serif;Times New Roman/Times New Roman, Times, serif;Georgia/Georgia, serif;Verdana/Verdana, Geneva, sans-serif;Roboto/Roboto, sans-serif;Tahoma/Tahoma, Geneva, sans-serif",
       fontSize_sizes: "12/12px;14/14px;16/16px;18/18px;20/20px;24/24px;28/28px;32/32px;36/36px",
-      contentsCss: [CKEDITOR.basePath + "contents.css", "https://googleapis.com"]
+      contentsCss: [CKEDITOR.basePath + "contents.css", "https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"]
     });
     function texto() { return editor.getData().replace(/<[^>]*>|&nbsp;/g, " ").trim(); }
     function auto() { if (!catAuto) return; var c = detect($("#nt").value + " " + $("#nr").value + " " + (listo ? texto() : "")); $("#nc").value = c; $("#ch").textContent = "Detectada automáticamente: " + catName(c) + ". Podés cambiarla."; }
