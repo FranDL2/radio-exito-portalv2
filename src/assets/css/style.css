@@ -1443,3 +1443,5 @@ html.sheet-open { overflow: hidden; }
 }
 
 .article-body{overflow-wrap:break-word}.article-body img{max-width:100%;height:auto!important}.article-body table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}.article-body td,.article-body th{border:1px solid #8886;padding:6px 10px}.article-body blockquote{border-left:4px solid #F97316;margin:16px 0;padding:4px 16px}.caja-destacada-nota{background:#FFF3E0;color:#78350F;border-left:4px solid #F97316;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0}.embed{margin:20px auto;max-width:550px}.embed iframe,.article-body iframe{max-width:100%;border:0}.embed iframe{display:block;width:100%}.embed-youtube,.embed-maps,.embed-spotify,.embed-soundcloud{max-width:100%}.embed-youtube iframe{aspect-ratio:16/9;height:auto}.embed-tiktok{max-width:340px}
+
+.article-body mark,.article-body span[style]{padding:1px 3px;border-radius:3px}.article-body sub{vertical-align:sub;font-size:smaller}.article-body sup{vertical-align:super;font-size:smaller}.article-body hr{border:0;border-top:1px solid #8885;margin:20px 0}

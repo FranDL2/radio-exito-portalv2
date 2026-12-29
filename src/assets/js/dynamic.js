@@ -155,7 +155,7 @@ function embeds(html) {
       return embedFrame(tipo.toLowerCase(), url) || (/^https?:\/\//i.test(url) ? '<p><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Ver contenido</a></p>' : all);
     });
 }
-function article() {
+ {
     var box = document.getElementById("dyn-article"); if (!box) return;
     var id = new URLSearchParams(location.search).get("s"), n = (data.news || []).filter(function (x) { return x.id === id; })[0];
     if (!n) { box.innerHTML = '<div class="container list-section"><p class="empty-state">No encontramos esta noticia. <a href="/noticias/">Ver todas las noticias</a>.</p></div>'; return; }
