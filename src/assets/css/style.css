@@ -1467,10 +1467,10 @@ html.sheet-open { overflow: hidden; }
 }
 
 /* === LO MÁS LEÍDO (MES Y AÑO) === */
-.destacadas-outer{width:100%;max-width:none;margin:0;padding:0 24px;display:grid;grid-template-columns:minmax(0,1200px) minmax(360px,430px);justify-content:space-between;gap:28px;align-items:start}
+.destacadas-outer{width:100%;max-width:none;margin:0;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:28px;align-items:start}
 .destacadas-center{min-width:0;width:100%}
 .destacadas-center .container{max-width:100%!important;padding-left:0!important;padding-right:0!important;margin:0!important}
-.destacadas-right-rail{width:100%;max-width:430px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:4px;margin-left:auto}
+.destacadas-right-rail{width:100%;max-width:430px;min-width:0;display:flex;flex-direction:column;gap:26px;padding-top:4px}
 .mr-card-box{background:var(--surface,var(--card,#11151c));border:1px solid var(--border,rgba(255,255,255,.08));border-radius:14px;padding:16px}
 .mr-card-title{font-size:15px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border,rgba(255,255,255,.1));color:inherit}
 .mr-card-list{display:flex;flex-direction:column;gap:12px}
@@ -1483,7 +1483,7 @@ html.sheet-open { overflow: hidden; }
 .mr-rank{position:absolute;right:8px;top:2px;font-size:60px;font-weight:900;line-height:1;color:currentColor;opacity:.10;pointer-events:none;user-select:none;z-index:0}
 @media(max-width:1360px){
   .destacadas-outer{grid-template-columns:1fr;padding:0 16px;gap:28px}
-  .destacadas-right-rail{max-width:100%;margin-left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .destacadas-right-rail{max-width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 }
 @media(max-width:768px){
   .destacadas-right-rail{grid-template-columns:1fr}
