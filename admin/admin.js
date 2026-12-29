@@ -146,7 +146,7 @@ $("#pnow").onclick = function () { setF(); $("#pya").checked = true; };
     CKEDITOR.config.versionCheck = false;
     CKEDITOR.addCss(".caja-destacada-nota{background:#FFF3E0;color:#78350F;border-left:4px solid #F97316;padding:12px 16px;margin:12px 0}");
     var listo = false, editor = CKEDITOR.replace("ed", {
-      language: "es", height: 360, allowedContent: true, entities: false, entities_latin: false,
+      language: "es", height: 360, extraPlugins: "font,colorbutton,justify,panelbutton", allowedContent: true, entities: false, entities_latin: false,
       toolbar: [
         ["Source","Save","NewPage","Preview","Print","Cut","Copy","Paste","PasteText","PasteFromWord","Undo","Redo","Find","Replace","SelectAll","Scayt","Form","Checkbox","Radio","TextField","Textarea","Select","Button","ImageButton","HiddenField"], "/",
         ["Bold","Italic","Underline","Strike","Subscript","Superscript","RemoveFormat","NumberedList","BulletedList","Outdent","Indent","Blockquote","CreateDiv","JustifyLeft","JustifyCenter","JustifyRight","JustifyBlock","BidiLtr","BidiRtl","Link","Unlink","Anchor","Image","Table","HorizontalRule","Smiley","SpecialChar","PageBreak","Iframe"], "/",
