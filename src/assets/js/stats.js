@@ -163,6 +163,7 @@
   async function fetchAudience() {
     var data = await apiAudiencia("GET");
     if (data) {
+      try { localStorage.setItem("re_cache_audience", JSON.stringify({ online: data.online, monthly: data.monthly })); } catch (e) {}
       if (typeof data.online === "number") updateOnline(data.online);
       if (typeof data.monthly === "number") updateMonthly(data.monthly);
     }
@@ -186,6 +187,14 @@
   }
 
   function startAudience() {
+    stopAudience();
+    try {
+      var cachedAud = JSON.parse(localStorage.getItem("re_cache_audience") || "null");
+      if (cachedAud) {
+        if (typeof cachedAud.online === "number") updateOnline(cachedAud.online);
+        if (typeof cachedAud.monthly === "number") updateMonthly(cachedAud.monthly);
+      }
+    } catch (e) {}
     fetchAudience();
     registerVisit();
     sendHeartbeat();
@@ -219,4 +228,14 @@
   else init();
 
   RE.Stats = { init: init, stop: stopAudience };
+  if (typeof MutationObserver !== "undefined") {
+    var stObs = new MutationObserver(function () {
+      var box = document.querySelector('[data-stat-id="online"] .stat-num');
+      if (box && !box.dataset.reBound) {
+        box.dataset.reBound = "1";
+        init();
+      }
+    });
+    stObs.observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();
