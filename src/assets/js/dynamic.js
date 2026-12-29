@@ -383,7 +383,7 @@ function article() {
 
     Promise.all([
       fetch("/api/views").then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch("/api/news").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch("/api/public").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch("/seed.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (res) {
       var stats = res[0] || {};
