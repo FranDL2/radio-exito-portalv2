@@ -777,7 +777,7 @@ function article() {
       .sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
     if (!active.length) return;
     window.RE_PUB_ADS = active;
-    document.querySelectorAll(".destacadas-center .news-grid, #destacadas-grid, [data-filter-grid]").forEach(function (g) {
+    document.querySelectorAll("#featured-news-grid, .featured-news-grid-12, .destacadas-center .news-grid, [data-filter-grid]").forEach(function (g) {
       injectIntoGrid(g, active);
     });
   }
@@ -803,7 +803,7 @@ function article() {
   if (typeof MutationObserver !== "undefined") {
     var iObs = new MutationObserver(function () {
       if (window.RE_PUB_ADS && window.RE_PUB_ADS.length) {
-        document.querySelectorAll(".destacadas-center .news-grid, #destacadas-grid, [data-filter-grid]").forEach(function (g) {
+        document.querySelectorAll("#featured-news-grid, .featured-news-grid-12, .destacadas-center .news-grid, [data-filter-grid]").forEach(function (g) {
           if (g.children.length && !g.querySelector(".pub-inline-card")) {
             injectIntoGrid(g, window.RE_PUB_ADS);
           }
