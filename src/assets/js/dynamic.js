@@ -433,8 +433,10 @@ function article() {
       .sort(function (a, b) { return Number(counts[b]) - Number(counts[a]); })
       .map(function (id) { return byId[id]; });
     var used = new Set(ranked.map(function (n) { return String(n.id); }));
-    for (var i = 0; i < news.length && ranked.length < 5; i++) {
-      var item = news[i];
+    // Si aún hay menos de 5 noticias con visitas reales, completar con noticias consolidadas (evitando poner top 1 una recién subida con 0 visitas)
+    var fallbackPool = news.slice(1).concat(news.slice(0, 1));
+    for (var i = 0; i < fallbackPool.length && ranked.length < 5; i++) {
+      var item = fallbackPool[i];
       if (item && item.id && !used.has(String(item.id))) {
         used.add(String(item.id));
         ranked.push(item);
