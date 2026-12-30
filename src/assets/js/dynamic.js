@@ -743,3 +743,73 @@ function article() {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleTop);
   else scheduleTop();
 })();
+
+
+/* === INTERCALAR PUBLICIDADES ENTRE NOTICIAS (INICIO Y /NOTICIAS/) === */
+(function interleavePublicidades() {
+  function escAd(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function buildAdCard(s) {
+    var img = '<img src="' + escAd(s.imagen) + '" alt="' + escAd(s.nombre || "Publicidad") + '" loading="lazy" decoding="async">';
+    var badge = '<span class="pub-inline-badge">Publicidad</span>';
+    if (s.url) {
+      return '<a class="card pub-inline-card" href="' + escAd(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escAd(s.nombre || "Auspiciante") + '">' + img + badge + '</a>';
+    }
+    return '<div class="card pub-inline-card">' + img + badge + '</div>';
+  }
+  function injectIntoGrid(grid, ads) {
+    if (!grid || !ads.length) return;
+    var newsCards = Array.from(grid.children).filter(function (el) { return !el.classList.contains("pub-inline-card"); });
+    if (!newsCards.length) return;
+    grid.querySelectorAll(".pub-inline-card").forEach(function (el) { el.remove(); });
+    var adIdx = 0;
+    for (var i = 2; i < newsCards.length && adIdx < ads.length; i += 3) {
+      newsCards[i].insertAdjacentHTML("afterend", buildAdCard(ads[adIdx++]));
+    }
+    if (adIdx === 0 && ads.length) {
+      grid.insertAdjacentHTML("beforeend", buildAdCard(ads[0]));
+    }
+  }
+  function runInterleave(list) {
+    var active = (Array.isArray(list) ? list : [])
+      .filter(function (s) { return s && s.imagen && s.activo !== false; })
+      .sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
+    if (!active.length) return;
+    window.RE_PUB_ADS = active;
+    document.querySelectorAll(".destacadas-center .news-grid, #destacadas-grid, [data-filter-grid]").forEach(function (g) {
+      injectIntoGrid(g, active);
+    });
+  }
+  function boot() {
+    try {
+      var c = JSON.parse(localStorage.getItem("re_cache_publicidades") || "null");
+      if (Array.isArray(c) && c.length) runInterleave(c);
+    } catch (e) {}
+    fetch("/api/public", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && Array.isArray(d.publicidades)) {
+          try { localStorage.setItem("re_cache_publicidades", JSON.stringify(d.publicidades)); } catch (e) {}
+          runInterleave(d.publicidades);
+        }
+      })
+      .catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  window.addEventListener("pageshow", boot);
+  window.addEventListener("popstate", function () { setTimeout(boot, 150); });
+  if (typeof MutationObserver !== "undefined") {
+    var iObs = new MutationObserver(function () {
+      if (window.RE_PUB_ADS && window.RE_PUB_ADS.length) {
+        document.querySelectorAll(".destacadas-center .news-grid, #destacadas-grid, [data-filter-grid]").forEach(function (g) {
+          if (g.children.length && !g.querySelector(".pub-inline-card")) {
+            injectIntoGrid(g, window.RE_PUB_ADS);
+          }
+        });
+      }
+    });
+    iObs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();

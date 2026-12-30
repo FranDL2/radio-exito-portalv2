@@ -8,15 +8,15 @@ const rid = () => crypto.randomBytes(6).toString("hex");
 
 const VALID = {
   async news(v, req) {
-    const kvCats = await store.get("re:categorias"); const baseCats = (await seed(req)).categorias; const activeCats = Array.isArray(kvCats) && kvCats.length ? kvCats : baseCats; const cats = activeCats.map((c) => c.slug);
+    const kvCats = await store.get("re:categorias"); const baseCats = (await seed(req)).categorias; const activeCats = Array.isArray(kvCats) && kvCats.length ? kvCats : baseCats; const cats = Array.from(new Set(activeCats.concat(baseCats).map((c) => c.slug)));
     return arr(v, 400).map((n) => {
       const id = String(n.id || "");
       if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(id)) throw new Error("Identificador de nota inválido.");
       if (n.deleted) return { id, deleted: true };
       const fecha = new Date(n.fecha); if (isNaN(fecha)) throw new Error("Fecha inválida en «" + S.text(n.title, 40) + "».");
-      if (!cats.includes(n.categoria)) throw new Error("Elegí una sección para «" + S.text(n.title, 40) + "».");
+      const catSlug = cats.includes(n.categoria) ? n.categoria : (cats[0] || "la-cruz");
       const title = S.text(n.title, 200); if (title.length < 3) throw new Error("Falta el título de una nota.");
-      return { id, title, resumen: S.text(n.resumen, 500), categoria: n.categoria, fecha: fecha.toISOString(), destacada: !!n.destacada, ultimaHora: !!n.ultimaHora, imagen: S.safeUrl(n.imagen), html: S.html(n.html) };
+      return { id, title, resumen: S.text(n.resumen, 500), categoria: catSlug, fecha: fecha.toISOString(), destacada: !!n.destacada, ultimaHora: !!n.ultimaHora, imagen: S.safeUrl(n.imagen), html: S.html(n.html) };
     });
   },
   async categorias(v) {
