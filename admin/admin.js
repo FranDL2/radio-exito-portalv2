@@ -95,8 +95,18 @@
   function vNews(v) {
     var list = allNews();
     v.innerHTML = '<div class="bar"><h2 style="margin:0">Noticias <small class="hint">(' + list.length + ')</small></h2><span class="sp"></span><button class="btn p" id="nn">+ Nueva noticia</button></div>' +
-      (list.length ? list.map(function (n) { return '<div class="card item row"><img class="thumb" alt="" src="' + esc(n.imagen || "/assets/img/logo-blanco.png") + '"' + (n.imagen ? "" : ' style="object-fit:contain;padding:8px"') + '><div class="grow"><h3>' + esc(n.title) + '</h3><small>' + esc(catName(n.categoria)) + ' · ' + esc(arTime(n.fecha).replace("T", " ")) + '</small><br><span class="tag ' + (n.estado === "Nueva" ? "g" : n.estado === "Editada" ? "a" : "") + '">' + n.estado + '</span>' + (Date.parse(n.fechaPublicacion || n.fecha) > Date.now() ? '<span class="tag r">Programada</span>' : "") + (n.destacada ? '<span class="tag a">Destacada</span>' : "") + (n.ultimaHora ? '<span class="tag r">Última hora</span>' : "") + '</div><button class="btn sm" data-e="' + esc(n.id) + '">Editar</button><button class="btn sm d" data-x="' + esc(n.id) + '">Eliminar</button></div>'; }).join("") : '<p class="card">No hay noticias. Creá la primera con «Nueva noticia».</p>');
+      (list.length ? list.map(function (n) { return '<div class="card item row"><img class="thumb" alt="" src="' + esc(n.imagen || "/assets/img/logo-blanco.png") + '"' + (n.imagen ? "" : ' style="object-fit:contain;padding:8px"') + '><div class="grow"><h3>' + esc(n.title) + '</h3><small>' + esc(catName(n.categoria)) + ' · ' + esc(arTime(n.fecha).replace("T", " ")) + '</small><br><span class="tag ' + (n.estado === "Nueva" ? "g" : n.estado === "Editada" ? "a" : "") + '">' + n.estado + '</span>' + (Date.parse(n.fechaPublicacion || n.fecha) > Date.now() ? '<span class="tag r">Programada</span>' : "") + (n.destacada ? '<span class="tag a">Destacada</span>' : "") + (n.ultimaHora ? '<span class="tag r">Última hora</span>' : "") + '<span class="tag" data-views-id="' + esc(n.id) + '" data-views-slug="' + esc(n.slug || "") + '" title="Lectores únicos contados por IP">👁️ Cargando vistas…</span></div><button class="btn sm" data-e="' + esc(n.id) + '">Editar</button><button class="btn sm d" data-x="' + esc(n.id) + '">Eliminar</button></div>'; }).join("") : '<p class="card">No hay noticias. Creá la primera con «Nueva noticia».</p>');
     $("#nn").onclick = function () { editNews(v, null); };
+    fetch("/api/views", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (st) {
+      var mc = st.monthCounts || {}, yc = st.yearCounts || {};
+      v.querySelectorAll("[data-views-id]").forEach(function (el) {
+        var id = el.getAttribute("data-views-id");
+        var slug = el.getAttribute("data-views-slug");
+        var mVal = Number(mc[id] || (slug && mc[slug]) || 0);
+        var yVal = Number(yc[id] || (slug && yc[slug]) || 0);
+        el.textContent = "👁️ " + mVal + (mVal === 1 ? " lector este mes" : " lectores este mes") + " · " + yVal + " en el año";
+      });
+    }).catch(function () {});
     v.querySelectorAll("[data-e]").forEach(function (b) { b.onclick = function () { editNews(v, list.filter(function (n) { return n.id === b.dataset.e; })[0]); }; });
     v.querySelectorAll("[data-x]").forEach(function (b) { b.onclick = function () {
       var n = list.filter(function (x) { return x.id === b.dataset.x; })[0]; if (!confirm("¿Eliminar «" + n.title + "»?")) return;
