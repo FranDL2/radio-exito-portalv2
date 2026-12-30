@@ -1591,7 +1591,7 @@ html.sheet-open { overflow: hidden; }
 }
 
 /* === TARJETA PUBLICITARIA INTERCALADA === */
-.pub-inline-card{position:relative!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;height:100%!important;max-height:360px!important;padding:0!important;overflow:hidden!important;border-radius:14px;border:2px solid rgba(255,255,255,.1)!important;background:#11151c!important;transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .28s ease,box-shadow .28s ease!important}
-.pub-inline-card img{width:100%!important;height:100%!important;max-height:356px!important;object-fit:contain!important;display:block!important}
+.pub-inline-card{position:relative!important;display:block!important;width:100%!important;height:100%!important;padding:0!important;overflow:hidden!important;border-radius:14px;border:2px solid rgba(255,255,255,.1)!important;background:transparent!important;transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .28s ease,box-shadow .28s ease!important}
+.pub-inline-card img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;display:block!important}
 .pub-inline-card:hover,.pub-inline-card:focus-visible{transform:translateY(-4px) scale(1.025)!important;border-color:#ff5a1f!important;box-shadow:0 14px 32px rgba(255,90,31,.3)!important;z-index:2}
 .pub-inline-badge{position:absolute;top:10px;right:10px;background:rgba(15,18,25,.82);color:#cbd5e1;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);pointer-events:none}
