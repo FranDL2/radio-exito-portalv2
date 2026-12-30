@@ -8,9 +8,10 @@ function periodKeys() {
   return { y, m };
 }
 
-function ipHash(req) {
+function visitorHash(req, body) {
   const rawIp = String(ip(req) || "unknown").trim();
-  return crypto.createHash("sha256").update("re-view:" + rawIp).digest("hex").slice(0, 16);
+  const did = String((body && body.did) || "").trim().slice(0, 64);
+  return crypto.createHash("sha256").update("re-view:" + rawIp + "|" + did).digest("hex").slice(0, 16);
 }
 
 module.exports = async (req, res) => {
@@ -33,7 +34,7 @@ module.exports = async (req, res) => {
       if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
       const id = String((body && body.id) || (req.query && req.query.id) || "").trim().slice(0, 120);
       if (id) {
-        const visitor = ipHash(req);
+        const visitor = visitorHash(req, body);
         if (!Array.isArray(stats.monthIps[m][id])) stats.monthIps[m][id] = [];
         if (!Array.isArray(stats.yearIps[y][id])) stats.yearIps[y][id] = [];
 
