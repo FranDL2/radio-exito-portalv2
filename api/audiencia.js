@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const store = require("./_lib/store");
 
 const CORS_HEADERS = {
@@ -8,6 +9,20 @@ const CORS_HEADERS = {
 
 function cors(res) {
   Object.entries(CORS_HEADERS).forEach(([k, v]) => res.setHeader(k, v));
+}
+
+function getClientIp(req) {
+  return String(
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.headers["x-real-ip"] ||
+    "unknown"
+  ).trim();
+}
+
+function visitorKey(req, did, extra) {
+  const ip = getClientIp(req);
+  const cleanDid = String(did || "").trim().slice(0, 64);
+  return crypto.createHash("sha256").update("re-aud:" + ip + "|" + cleanDid + "|" + (extra || "")).digest("hex").slice(0, 24);
 }
 
 function getMonthKey() {
@@ -29,32 +44,28 @@ async function getOnlineCount() {
   return count;
 }
 
-async function registerSession(sessionId) {
+async function registerSession(vKey) {
   const sessions = await store.get("re:audiencia:sessions") || {};
-  sessions[sessionId] = Date.now();
+  const now = Date.now();
+  for (const [k, ts] of Object.entries(sessions)) {
+    if (now - Number(ts) >= 60000) delete sessions[k];
+  }
+  sessions[vKey] = now;
   await store.set("re:audiencia:sessions", sessions);
   return { ok: true };
 }
 
-async function incrementMonthly(req) {
+async function incrementMonthly(req, did) {
   const monthKey = getMonthKey();
-  // Extraer IP real del cliente
-  const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim()
-    || req.headers["x-real-ip"]
-    || "unknown";
-  // Hash simple de IP + mes para deduplicación
-  const hash = Buffer.from(ip + ":" + monthKey).toString("base64url").slice(0, 32);
+  const hash = visitorKey(req, did, monthKey);
   const setKey = monthKey + ":ips";
 
-  // Usar KV set: sadd solo incrementa si es nuevo
   const added = await store.sadd(setKey, hash);
   if (added) {
-    // Solo incrementar contador si la IP es nueva este mes
     const current = (await store.get(monthKey)) || 0;
     await store.set(monthKey, current + 1);
     return current + 1;
   }
-  // IP ya registrada este mes, devolver contador actual
   return (await store.get(monthKey)) || 0;
 }
 
@@ -74,15 +85,19 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === "POST") {
-      const { action, sessionId } = req.body || {};
+      let body = req.body;
+      if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+      const { action, sessionId, did } = body || {};
+      const deviceId = did || sessionId || "";
       if (action === "heartbeat") {
-        if (!sessionId) return res.status(400).json({ error: "sessionId requerido" });
-        await registerSession(sessionId);
+        if (!deviceId) return res.status(400).json({ error: "did requerido" });
+        const vKey = visitorKey(req, deviceId, "online");
+        await registerSession(vKey);
         const online = await getOnlineCount();
         return res.status(200).json({ ok: true, online });
       }
       if (action === "visit") {
-        const monthly = await incrementMonthly(req);
+        const monthly = await incrementMonthly(req, deviceId);
         return res.status(200).json({ ok: true, monthly });
       }
       return res.status(400).json({ error: "Acción inválida" });

@@ -123,10 +123,10 @@
 
   function getSessionId() {
     try {
-      var sid = sessionStorage.getItem("re_audience_sid");
+      var sid = localStorage.getItem("re_device_id");
       if (!sid) {
         sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
-        sessionStorage.setItem("re_audience_sid", sid);
+        localStorage.setItem("re_device_id", sid);
       }
       return sid;
     } catch (e) {
@@ -151,12 +151,12 @@
 
   async function sendHeartbeat() {
     sessionId = getSessionId();
-    var data = await apiAudiencia("POST", { action: "heartbeat", sessionId: sessionId });
+    var data = await apiAudiencia("POST", { action: "heartbeat", sessionId: sessionId, did: sessionId });
     if (data && typeof data.online === "number") updateOnline(data.online);
   }
 
   async function registerVisit() {
-    var data = await apiAudiencia("POST", { action: "visit" });
+    var data = await apiAudiencia("POST", { action: "visit", did: getSessionId() });
     if (data && typeof data.monthly === "number") updateMonthly(data.monthly);
   }
 
