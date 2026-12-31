@@ -2271,3 +2271,24 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   pointer-events: none !important;
   content: none !important;
 }
+
+
+/* MOBILE_RELATED_CARD_STACK: TARJETAS VERTICALES COMO EN INICIO EN CELULAR */
+@media (max-width: 767px) {
+  .related .news-grid .card {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+  }
+  .related .news-grid .card img,
+  .related .news-grid .card .card-media {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 10 !important;
+    max-width: 100% !important;
+    border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0 !important;
+  }
+  .related .news-grid .card .card-body {
+    width: 100% !important;
+  }
+}

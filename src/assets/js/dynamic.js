@@ -23,8 +23,7 @@
   }
   function mobileExtras(n) {
     var url = new URL(n.url, location.origin).href, u = encodeURIComponent(url), t = encodeURIComponent(n.title);
-    return (n.resumen ? '<p class="mobile-only-excerpt">' + esc(cleanPreview(n.resumen)) + '</p>' : "") +
-      '<div class="mobile-only-share"><span>Compartir:</span>' +
+    return '<div class="mobile-only-share"><span>Compartir:</span>' +
       shareLink("Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + u) +
       shareLink("X", "https://twitter.com/intent/tweet?text=" + t + "&url=" + u) +
       shareLink("WhatsApp", "https://api.whatsapp.com/send?text=" + t + "%20" + u) +
