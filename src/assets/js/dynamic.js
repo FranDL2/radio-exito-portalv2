@@ -40,7 +40,7 @@
   window.addEventListener("keydown", onShare, true);
   function card(n, size, mobile) {
     var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="640" height="400" loading="' + (size === "lead" ? "eager" : "lazy") + '" decoding="async">' : PLACEHOLDER;
-    var rawB = String(n.html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); var mins = Math.max(1, Math.round((rawB ? rawB.split(" ").length : 120) / 180)); var deepT = rawB && rawB.length > 40 ? rawB.slice(0, 175) + "…" : cleanPreview(n.resumen || ""); var preview = deepT ? ' data-preview="' + esc("⏱ Lectura: " + mins + " min · " + deepT) + '"' : "";
+    var preview = "";
     var previewImg = "";
     return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
       '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +

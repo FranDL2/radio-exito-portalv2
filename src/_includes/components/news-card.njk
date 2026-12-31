@@ -3,7 +3,7 @@
 {% macro articleCard(post, size) %}
 {% set cleanPreview = post.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim %}
 {% if cleanPreview.length > 180 %}{% set cleanPreview = cleanPreview | slice(0, 177) + '…' %}{% endif %}
-<a class="card{% if size %} card-{{ size }}{% endif %}" href="{{ post.url }}" data-cat="{{ post.data.categoria }}"{% if post.data.resumen %} data-preview="{{ cleanPreview }}"{% endif %}{% if post.data.imagen and size != "lead" %} data-preview-img="{{ post.data.imagen }}"{% endif %} data-reveal>
+<a class="card{% if size %} card-{{ size }}{% endif %}" href="{{ post.url }}" data-cat="{{ post.data.categoria }}"{% if post.data.resumen %}{% endif %}{% if post.data.imagen and size != "lead" %}{% endif %} data-reveal>
   <div class="card-media">
     {% if post.data.imagen %}
       {% set anchos = [400, 800] if size != "lead" else [600, 1000, 1400] %}

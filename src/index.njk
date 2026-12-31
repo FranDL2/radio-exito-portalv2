@@ -49,7 +49,7 @@ title: ""
     <!-- Col 1 (2fr): Noticia principal Última Hora - Tarjeta unificada sin hueco -->
     <article class="lead-story">
       {% if portadaNoticias.lead %}
-      <a class="card card-lead news-card-hover" href="{{ portadaNoticias.lead.url }}" data-cat="{{ portadaNoticias.lead.data.categoria }}" {% if portadaNoticias.lead.data.resumen %}data-preview="{{ portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim | slice(0, 177) + '…' if (portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim).length > 180 else (portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | replace('^noti[^\s]*\s*', '', 'i') | trim) }}"{% endif %} {% if portadaNoticias.lead.data.imagen %}data-preview-img="{{ portadaNoticias.lead.data.imagen }}"{% endif %} data-reveal>
+      <a class="card card-lead news-card-hover" href="{{ portadaNoticias.lead.url }}" data-cat="{{ portadaNoticias.lead.data.categoria }}" {% if portadaNoticias.lead.data.resumen %}{% endif %} {% if portadaNoticias.lead.data.imagen %}{% endif %} data-reveal>
         <div class="lead-media">
           {% if portadaNoticias.lead.data.imagen %}
           <img src="{{ portadaNoticias.lead.data.imagen }}" alt="{{ portadaNoticias.lead.data.imagenAlt or portadaNoticias.lead.data.title }}" width="800" height="450" loading="eager" fetchpriority="high" decoding="async">
