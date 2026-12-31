@@ -41,7 +41,7 @@
   function card(n, size, mobile) {
     var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="640" height="400" loading="' + (size === "lead" ? "eager" : "lazy") + '" decoding="async">' : PLACEHOLDER;
     var rawB = String(n.html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); var mins = Math.max(1, Math.round((rawB ? rawB.split(" ").length : 120) / 180)); var deepT = rawB && rawB.length > 40 ? rawB.slice(0, 175) + "…" : cleanPreview(n.resumen || ""); var preview = deepT ? ' data-preview="' + esc("⏱ Lectura: " + mins + " min · " + deepT) + '"' : "";
-    var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
+    var previewImg = "";
     return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
       '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +
       '<h3>' + esc(n.title) + '</h3>' + (n.resumen ? '<p class="card-excerpt-grid">' + esc(cleanPreview(n.resumen)) + '</p>' : '') + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + (mobile ? mobileExtras(n) : "") + '</div></a>';
@@ -64,8 +64,8 @@
       // Col 1: Lead story (tarjeta unificada sin hueco)
       var leadStory = asym.querySelector(".lead-story");
       if (leadStory) {
-        var preview = lead.resumen ? ' data-preview="' + esc(cleanPreview(lead.resumen)) + '"' : "";
-        var previewImg = lead.imagen ? ' data-preview-img="' + esc(lead.imagen) + '"' : "";
+        var preview = "";
+        var previewImg = "";
         var tagRow = '<span class="card-tag-row">';
         if (lead.ultimaHora) tagRow += '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>';
         tagRow += '<span class="card-tag">' + esc(catName(lead.categoria)) + '</span></span>';
@@ -83,8 +83,8 @@
       if (stackedContainer && stacked.length >= 1) {
         stackedContainer.innerHTML = stacked.map(function (n) {
           var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="400" height="225" loading="lazy" decoding="async">' : PLACEHOLDER;
-          var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
-          var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
+          var preview = "";
+          var previewImg = "";
           return '<a class="card card-stacked" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
             '<div class="stacked-media">' + img + '</div>' +
             '<div class="stacked-content"><span class="card-tag-row"><span class="card-tag">' + esc(catName(n.categoria)) + '</span></span><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + mobileExtras(n) + '</div>' +
