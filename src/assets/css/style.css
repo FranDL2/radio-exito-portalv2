@@ -1618,6 +1618,7 @@ html.sheet-open { overflow: hidden; }
   }
 }
 
+
 /* === REDISEÑO EDITORIAL PORTADA Y COLORES === */
 :root, [data-theme="dark"] {
   --bg: #0f172a !important;
@@ -1625,51 +1626,120 @@ html.sheet-open { overflow: hidden; }
   --surface-2: #1e293b !important;
   --text: #f8fafc !important;
   --muted: #cbd5e1 !important;
-  --accent: #e05a2b !important;
+  --accent: #c88362 !important;
+  --accent-strong: #b86d4e !important;
+  --brand-copper: #c88362 !important;
+  --brand-navy: #243348 !important;
   --border: rgba(255, 255, 255, 0.1) !important;
 }
 [data-theme="light"] {
   --bg: #faf8f5 !important;
   --surface: #ffffff !important;
   --surface-2: #f3efe9 !important;
-  --text: #1c2434 !important;
+  --text: #243348 !important;
   --muted: #475569 !important;
-  --accent: #d94e1f !important;
-  --border: rgba(28, 36, 52, 0.12) !important;
+  --accent: #b86d4e !important;
+  --accent-strong: #a85f45 !important;
+  --brand-copper: #b86d4e !important;
+  --brand-navy: #243348 !important;
+  --border: rgba(36, 51, 72, 0.12) !important;
 }
+
+/* Reemplazar tonos naranja previos por el cobre institucional #B86D4E / #C88362 en toda la web */
+.card-tag, .tag-live, .dial-band, .btn-primary, .dial-listen-btn, .nav-indicator {
+  background-color: var(--accent-strong) !important;
+  color: #ffffff !important;
+}
+.card-tag {
+  background: transparent !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding-left: 0 !important;
+}
+.dial-band {
+  background: rgba(184, 109, 78, 0.18) !important;
+  color: var(--accent) !important;
+  border: 1px solid rgba(184, 109, 78, 0.35) !important;
+}
+a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
+  color: var(--accent) !important;
+}
+
+/* Barra superior centrada sin logo chico ni EN VIVO */
 .site-header .header-top { justify-content: center !important; gap: 24px !important; }
 .site-header .main-nav { margin: 0 auto !important; }
+
+/* Hero compacto en 2 columnas con Sol oficial cobre + Merriweather + Dial 105.1 */
 .hero-editorial {
   padding: 28px 0 24px !important;
   border-bottom: 1px solid var(--border);
-  background: radial-gradient(circle at 18% 40%, rgba(224, 90, 43, 0.09), transparent 48%), var(--bg) !important;
+  background: radial-gradient(circle at 18% 45%, rgba(184, 109, 78, 0.1), transparent 50%), var(--bg) !important;
 }
 .hero-editorial .hero-grid {
   display: grid !important;
-  grid-template-columns: 1.15fr 0.95fr !important;
+  grid-template-columns: 1.18fr 0.92fr !important;
   align-items: center !important;
   gap: 28px !important;
 }
-.hero-brand-lockup { display: flex !important; align-items: center !important; gap: 20px !important; }
-.hero-sun-wrap svg { display: block; width: 92px; height: 92px; filter: drop-shadow(0 8px 20px rgba(224, 90, 43, 0.25)); }
-.hero-kicker { margin: 0 0 4px !important; font-size: 0.95rem !important; font-weight: 500 !important; color: var(--muted) !important; }
+.hero-brand-lockup {
+  display: flex !important;
+  align-items: center !important;
+  gap: 22px !important;
+}
+.hero-sun-wrap {
+  flex-shrink: 0;
+}
+.hero-sun-wrap svg {
+  display: block;
+  width: 102px;
+  height: 102px;
+}
+.hero-brand-texts {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.hero-kicker {
+  margin: 0 0 2px !important;
+  font-size: 0.92rem !important;
+  font-weight: 500 !important;
+  color: var(--muted) !important;
+  letter-spacing: 0.01em !important;
+}
 .hero-editorial .hero-title {
   font-family: "Merriweather", Georgia, serif !important;
   font-weight: 900 !important;
-  font-size: clamp(2.1rem, 3.8vw, 3.35rem) !important;
-  line-height: 1.06 !important;
+  font-size: clamp(2.2rem, 4vw, 3.55rem) !important;
+  line-height: 1.04 !important;
   letter-spacing: -0.02em !important;
   margin: 0 !important;
   color: var(--text) !important;
+  white-space: nowrap !important;
+}
+.hero-slogan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.hero-slogan-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(184, 109, 78, 0.45);
 }
 .hero-editorial .hero-slogan {
-  margin: 8px 0 0 !important;
-  font-size: 0.78rem !important;
+  margin: 0 !important;
+  font-size: 0.76rem !important;
   font-weight: 700 !important;
-  letter-spacing: 0.28em !important;
+  letter-spacing: 0.26em !important;
   text-transform: uppercase !important;
-  color: var(--muted) !important;
+  color: var(--accent) !important;
+  white-space: nowrap;
 }
+
+/* Dial editorial compacto */
 .dial-editorial {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
@@ -1682,10 +1752,14 @@ html.sheet-open { overflow: hidden; }
 .dial-local-lbl { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
 .dial-editorial .dial-readout { font-size: 2.35rem !important; font-weight: 800 !important; color: var(--accent) !important; line-height: 1 !important; }
 .dial-editorial .dial-readout small { font-size: 1rem !important; color: var(--muted) !important; margin-left: 4px; }
+.dial-needle { background: var(--accent) !important; }
 .dial-cta-box { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.dial-listen-btn { padding: 9px 18px !important; border-radius: 10px !important; font-weight: 700 !important; background: var(--accent) !important; color: #ffffff !important; }
+.dial-listen-btn { padding: 9px 18px !important; border-radius: 10px !important; font-weight: 700 !important; background: var(--accent-strong) !important; color: #ffffff !important; border: none !important; }
+.dial-listen-btn:hover { filter: brightness(1.08); }
 .dial-replay-btn { background: none; border: none; padding: 0; font-size: 0.82rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .dial-replay-btn:hover { color: var(--accent); }
+
+/* Tipografia Merriweather en titulares + copete visible en nota principal */
 .lead-content h2, .stacked-content h3, .news-card-title, .card h3, .articulo-title {
   font-family: "Merriweather", Georgia, serif !important;
   font-weight: 700 !important;
@@ -1702,6 +1776,8 @@ html.sheet-open { overflow: hidden; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Mayor contraste y tamano de fuente en Clima, Dolar y Footer */
 .widgets-column .widget, .weather-card, .dollar-card {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
@@ -1712,9 +1788,11 @@ html.sheet-open { overflow: hidden; }
 .dollar-card table th, .dollar-card table td { font-size: 0.96rem !important; color: var(--text) !important; padding: 8px 6px !important; }
 .site-footer { background: var(--surface) !important; border-top: 1px solid var(--border) !important; color: var(--text) !important; }
 .site-footer p, .site-footer a, .site-footer small, .site-footer li { color: var(--muted) !important; font-size: 0.95rem !important; }
-.site-footer a:hover { color: var(--accent) !important; }
+
 @media (max-width: 900px) {
   .hero-editorial .hero-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
-  .hero-sun-wrap svg { width: 68px; height: 68px; }
+  .hero-sun-wrap svg { width: 72px; height: 72px; }
+  .hero-editorial .hero-title { font-size: 2.1rem !important; }
+  .hero-editorial .hero-slogan { font-size: 0.68rem !important; letter-spacing: 0.18em !important; }
   .site-header .header-top { justify-content: flex-end !important; }
 }

@@ -9,30 +9,35 @@ title: ""
 
 <section class="hero hero-editorial">
   <div class="container hero-grid">
-    <div class="hero-brand-lockup" data-stagger>
+    <div class="hero-brand-lockup">
       <div class="hero-sun-wrap" aria-hidden="true">
-        <svg viewBox="0 0 120 120" width="96" height="96">
+        <svg viewBox="0 0 120 120" width="104" height="104">
           <defs>
-            <linearGradient id="reHeroSun" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#f39c6b"/>
-              <stop offset="55%" stop-color="#e05a2b"/>
-              <stop offset="100%" stop-color="#b83b14"/>
-            </linearGradient>
-            <clipPath id="reHeroSunClip"><circle cx="60" cy="60" r="54"/></clipPath>
+            <radialGradient id="reHeroSun" cx="38%" cy="28%" r="75%">
+              <stop offset="0%" stop-color="#E2A882"/>
+              <stop offset="48%" stop-color="#C07A54"/>
+              <stop offset="82%" stop-color="#A85F45"/>
+              <stop offset="100%" stop-color="#8B4A33"/>
+            </radialGradient>
+            <clipPath id="reHeroSunClip"><circle cx="60" cy="60" r="56"/></clipPath>
           </defs>
           <g clip-path="url(#reHeroSunClip)">
-            <rect x="0" y="0" width="120" height="66" fill="url(#reHeroSun)"/>
-            <rect x="0" y="70" width="120" height="8" fill="url(#reHeroSun)"/>
-            <rect x="0" y="83" width="120" height="7" fill="url(#reHeroSun)"/>
-            <rect x="0" y="95" width="120" height="6" fill="url(#reHeroSun)"/>
-            <rect x="0" y="106" width="120" height="6" fill="url(#reHeroSun)"/>
+            <rect x="0" y="0" width="120" height="63" fill="url(#reHeroSun)"/>
+            <rect x="0" y="69" width="120" height="9" fill="url(#reHeroSun)"/>
+            <rect x="0" y="84" width="120" height="7" fill="url(#reHeroSun)"/>
+            <rect x="0" y="97" width="120" height="6" fill="url(#reHeroSun)"/>
+            <rect x="0" y="108" width="120" height="6" fill="url(#reHeroSun)"/>
           </g>
         </svg>
       </div>
       <div class="hero-brand-texts">
         <p class="hero-kicker">Periodismo con identidad desde La Cruz, Corrientes</p>
         <h1 class="hero-title">{{ site.nombre }}</h1>
-        <p class="hero-slogan">EL VALOR DE LA PALABRA</p>
+        <div class="hero-slogan-row">
+          <span class="hero-slogan-line" aria-hidden="true"></span>
+          <p class="hero-slogan">EL VALOR DE LA PALABRA</p>
+          <span class="hero-slogan-line" aria-hidden="true"></span>
+        </div>
       </div>
     </div>
     <div class="hero-dial">{% include "components/dial.njk" %}</div>
