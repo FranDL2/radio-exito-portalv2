@@ -2237,3 +2237,23 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   background: #f1f5f9 !important;
   border-bottom: 1px solid rgba(36, 51, 72, 0.08) !important;
 }
+
+/* === IMAGEN DE NOTICIA COMPLETA SIN RECORTES EN CELULAR === */
+@media (max-width: 768px) {
+  .article-cover {
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    max-height: 75vh !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin: 18px 0 4px !important;
+  }
+  .article-body img,
+  .article-body figure {
+    max-width: 100% !important;
+    width: auto !important;
+    height: auto !important;
+  }
+}
