@@ -1619,134 +1619,93 @@ html.sheet-open { overflow: hidden; }
 }
 
 
+
 /* === REDISEÑO EDITORIAL PORTADA Y COLORES === */
 :root, [data-theme="dark"] {
-  --bg: #0f172a !important;
-  --surface: #162033 !important;
-  --surface-2: #1e293b !important;
-  --text: #f8fafc !important;
+  --bg: #0f1724 !important;
+  --surface: #1a2536 !important;
+  --surface-2: #162030 !important;
+  --text: #f1f5f9 !important;
   --muted: #cbd5e1 !important;
-  --accent: #c88362 !important;
+  --accent: #cb8f65 !important;
   --accent-strong: #b86d4e !important;
-  --brand-copper: #c88362 !important;
-  --brand-navy: #243348 !important;
-  --border: rgba(255, 255, 255, 0.1) !important;
+  --border: rgba(51, 65, 85, 0.8) !important;
 }
 [data-theme="light"] {
-  --bg: #faf8f5 !important;
+  --bg: #ffffff !important;
   --surface: #ffffff !important;
-  --surface-2: #f3efe9 !important;
+  --surface-2: #f8f9fa !important;
   --text: #243348 !important;
   --muted: #475569 !important;
   --accent: #b86d4e !important;
   --accent-strong: #a85f45 !important;
-  --brand-copper: #b86d4e !important;
-  --brand-navy: #243348 !important;
-  --border: rgba(36, 51, 72, 0.12) !important;
+  --border: #e5e7eb !important;
 }
-
-/* Reemplazar tonos naranja previos por el cobre institucional #B86D4E / #C88362 en toda la web */
-.card-tag, .tag-live, .dial-band, .btn-primary, .dial-listen-btn, .nav-indicator {
-  background-color: var(--accent-strong) !important;
-  color: #ffffff !important;
-}
-.card-tag {
-  background: transparent !important;
-  color: var(--accent) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  padding-left: 0 !important;
-}
-.dial-band {
-  background: rgba(184, 109, 78, 0.18) !important;
-  color: var(--accent) !important;
-  border: 1px solid rgba(184, 109, 78, 0.35) !important;
-}
-a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
-  color: var(--accent) !important;
-}
-
-/* Barra superior centrada sin logo chico ni EN VIVO */
+body { background-color: var(--bg) !important; color: var(--text) !important; }
+.site-header { background-color: rgba(22, 32, 48, 0.95) !important; border-bottom: 1px solid var(--border) !important; }
+[data-theme="light"] .site-header { background-color: rgba(255, 255, 255, 0.95) !important; }
 .site-header .header-top { justify-content: center !important; gap: 24px !important; }
 .site-header .main-nav { margin: 0 auto !important; }
+.menu-panel { background: #1a2536 !important; color: #f1f5f9 !important; border-left: 1px solid rgba(51, 65, 85, 0.85) !important; }
+[data-theme="light"] .menu-panel { background: #ffffff !important; color: #243348 !important; border-left: 1px solid #e5e7eb !important; }
+.menu-panel .menu-brand, .menu-panel .menu-links a, .menu-panel .menu-sections-btn, .menu-panel .menu-theme, .menu-panel .menu-close { color: inherit !important; }
+.menu-panel .menu-links a[aria-current="page"], .menu-panel .menu-links a:hover, .menu-panel .menu-brand b { color: var(--accent) !important; }
+.menu-panel .menu-chips a { background: #162030 !important; color: #e2e8f0 !important; border: 1px solid rgba(51, 65, 85, 0.85) !important; }
+[data-theme="light"] .menu-panel .menu-chips a { background: #f8f9fa !important; color: #243348 !important; border: 1px solid #e5e7eb !important; }
+.menu-panel .btn-primary { background: #b86d4e !important; color: #ffffff !important; }
+[data-theme-toggle] svg, .theme-toggle svg { width: 18px !important; height: 18px !important; display: block !important; stroke: currentColor !important; }
 
-/* Hero compacto en 2 columnas con Sol oficial cobre + Merriweather + Dial 105.1 */
-.hero-editorial {
-  padding: 28px 0 24px !important;
-  border-bottom: 1px solid var(--border);
-  background: radial-gradient(circle at 18% 45%, rgba(184, 109, 78, 0.1), transparent 50%), var(--bg) !important;
-}
-.hero-editorial .hero-grid {
-  display: grid !important;
-  grid-template-columns: 1.18fr 0.92fr !important;
+.card-tag {
+  display: inline-flex !important;
   align-items: center !important;
-  gap: 28px !important;
-}
-.hero-brand-lockup {
-  display: flex !important;
-  align-items: center !important;
-  gap: 22px !important;
-}
-.hero-sun-wrap {
-  flex-shrink: 0;
-}
-.hero-sun-wrap svg {
-  display: block;
-  width: 102px;
-  height: 102px;
-}
-.hero-brand-texts {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-.hero-kicker {
-  margin: 0 0 2px !important;
-  font-size: 0.92rem !important;
-  font-weight: 500 !important;
-  color: var(--muted) !important;
-  letter-spacing: 0.01em !important;
-}
-.hero-editorial .hero-title {
-  font-family: "Merriweather", Georgia, serif !important;
-  font-weight: 900 !important;
-  font-size: clamp(2.2rem, 4vw, 3.55rem) !important;
-  line-height: 1.04 !important;
-  letter-spacing: -0.02em !important;
-  margin: 0 !important;
-  color: var(--text) !important;
-  white-space: nowrap !important;
-}
-.hero-slogan-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-.hero-slogan-line {
-  flex: 1;
-  height: 1px;
-  background: rgba(184, 109, 78, 0.45);
-}
-.hero-editorial .hero-slogan {
-  margin: 0 !important;
-  font-size: 0.76rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.26em !important;
+  background: #1a2536 !important;
+  color: #cb8f65 !important;
+  border: 1px solid rgba(203, 143, 101, 0.35) !important;
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
-  color: var(--accent) !important;
-  white-space: nowrap;
+  line-height: 1.1 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+[data-theme="light"] .card-tag { background: #243348 !important; color: #cb8f65 !important; border-color: #243348 !important; }
+.news-card .card-media, .card .card-media { position: relative !important; }
+.news-card .card-tag-row, .card:not(.card-lead) .card-tag-row {
+  position: absolute !important; top: 10px !important; left: 10px !important; bottom: auto !important; z-index: 4 !important; margin: 0 !important;
+}
+.lead-content .card-tag-row { position: static !important; margin-bottom: 8px !important; }
+.stacked-media { position: relative !important; }
+.stacked-media .card-tag-row {
+  position: absolute !important; bottom: 10px !important; left: 10px !important; top: auto !important; z-index: 4 !important; margin: 0 !important;
+}
+.tag-live, .btn-primary, .dial-listen-btn, .nav-indicator { background-color: #b86d4e !important; color: #ffffff !important; }
+.dial-band { background: rgba(184, 109, 78, 0.16) !important; color: var(--accent) !important; border: 1px solid rgba(184, 109, 78, 0.35) !important; }
+a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover { color: var(--accent) !important; }
+.hero-editorial {
+  padding: 28px 0 24px !important; border-bottom: 1px solid var(--border);
+  background: radial-gradient(circle at 18% 45%, rgba(184, 109, 78, 0.08), transparent 50%), var(--bg) !important;
+}
+.hero-editorial .hero-grid { display: grid !important; grid-template-columns: 1.18fr 0.92fr !important; align-items: center !important; gap: 28px !important; }
+.hero-brand-lockup { display: flex !important; align-items: center !important; gap: 22px !important; }
+.hero-sun-wrap { flex-shrink: 0; }
+.hero-sun-wrap svg { display: block; width: 102px; height: 102px; }
+.hero-brand-texts { display: inline-flex; flex-direction: column; align-items: stretch; }
+.hero-kicker { margin: 0 0 2px !important; font-size: 0.92rem !important; font-weight: 500 !important; color: var(--muted) !important; }
+.hero-editorial .hero-title {
+  font-family: "Merriweather", Georgia, serif !important; font-weight: 900 !important;
+  font-size: clamp(2.2rem, 4vw, 3.55rem) !important; line-height: 1.04 !important;
+  letter-spacing: -0.02em !important; margin: 0 !important; color: var(--text) !important; white-space: nowrap !important;
+}
+.hero-slogan-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.hero-slogan-line { flex: 1; height: 1px; background: rgba(184, 109, 78, 0.45); }
+.hero-editorial .hero-slogan {
+  margin: 0 !important; font-size: 0.76rem !important; font-weight: 700 !important;
+  letter-spacing: 0.26em !important; text-transform: uppercase !important; color: var(--accent) !important; white-space: nowrap;
 }
 
-/* Dial editorial compacto */
-.dial-editorial {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-  padding: 18px 22px !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14) !important;
-}
+.dial-editorial { background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 16px !important; padding: 18px 22px !important; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14) !important; }
 .dial-head-row { display: flex !important; align-items: flex-start !important; justify-content: space-between !important; gap: 16px !important; margin-bottom: 14px !important; }
 .dial-band-line { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .dial-local-lbl { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
@@ -1754,41 +1713,18 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
 .dial-editorial .dial-readout small { font-size: 1rem !important; color: var(--muted) !important; margin-left: 4px; }
 .dial-needle { background: var(--accent) !important; }
 .dial-cta-box { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.dial-listen-btn { padding: 9px 18px !important; border-radius: 10px !important; font-weight: 700 !important; background: var(--accent-strong) !important; color: #ffffff !important; border: none !important; }
-.dial-listen-btn:hover { filter: brightness(1.08); }
+.dial-listen-btn { padding: 9px 18px !important; border-radius: 10px !important; font-weight: 700 !important; background: #b86d4e !important; color: #ffffff !important; border: none !important; }
 .dial-replay-btn { background: none; border: none; padding: 0; font-size: 0.82rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
 .dial-replay-btn:hover { color: var(--accent); }
-
-/* Tipografia Merriweather en titulares + copete visible en nota principal */
-.lead-content h2, .stacked-content h3, .news-card-title, .card h3, .articulo-title {
-  font-family: "Merriweather", Georgia, serif !important;
-  font-weight: 700 !important;
-  line-height: 1.28 !important;
-}
+.lead-content h2, .stacked-content h3, .news-card-title, .card h3, .articulo-title { font-family: "Merriweather", Georgia, serif !important; font-weight: 700 !important; line-height: 1.28 !important; }
 .lead-content h2 { font-size: clamp(1.45rem, 2.2vw, 1.95rem) !important; margin: 8px 0 10px !important; }
-.lead-excerpt {
-  margin: 0 0 12px !important;
-  font-size: 1rem !important;
-  line-height: 1.55 !important;
-  color: var(--muted) !important;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Mayor contraste y tamano de fuente en Clima, Dolar y Footer */
-.widgets-column .widget, .weather-card, .dollar-card {
-  background: var(--surface) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-}
+.lead-excerpt { margin: 0 0 12px !important; font-size: 1rem !important; line-height: 1.55 !important; color: var(--muted) !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.widgets-column .widget, .weather-card, .dollar-card { background: var(--surface) !important; border: 1px solid var(--border) !important; border-radius: 16px !important; }
 .weather-card *, .dollar-card * { opacity: 1 !important; }
 .weather-temp { font-size: 2.1rem !important; font-weight: 800 !important; color: var(--text) !important; }
 .dollar-card table th, .dollar-card table td { font-size: 0.96rem !important; color: var(--text) !important; padding: 8px 6px !important; }
-.site-footer { background: var(--surface) !important; border-top: 1px solid var(--border) !important; color: var(--text) !important; }
+.site-footer { background: var(--surface-2) !important; border-top: 1px solid var(--border) !important; color: var(--text) !important; }
 .site-footer p, .site-footer a, .site-footer small, .site-footer li { color: var(--muted) !important; font-size: 0.95rem !important; }
-
 @media (max-width: 900px) {
   .hero-editorial .hero-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
   .hero-sun-wrap svg { width: 72px; height: 72px; }
