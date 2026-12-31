@@ -44,7 +44,7 @@
     var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
     return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
       '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +
-      '<h3>' + esc(n.title) + '</h3>' + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + (mobile ? mobileExtras(n) : "") + '</div></a>';
+      '<h3>' + esc(n.title) + '</h3>' + (n.resumen ? '<p class="card-excerpt-grid">' + esc(cleanPreview(n.resumen)) + '</p>' : '') + '<time class="card-date smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + (mobile ? mobileExtras(n) : "") + '</div></a>';
 
   }
   window.RE_CARD = card;
@@ -110,7 +110,7 @@
     if (grid && chips) {
       grid.innerHTML = list.map(function (n) { return card(n); }).join("");
       chips.innerHTML = '<a class="chip" href="/noticias/" data-filter="todas" aria-current="true">Todas <span class="chip-count">' + list.length + '</span></a>' +
-        CATS.map(function (c) { var k = list.filter(function (n) { return n.categoria === c.slug; }).length; return k ? '<a class="chip" href="/seccion/' + esc(c.slug) + '/" data-filter="' + esc(c.slug) + '">' + esc(c.nombre) + ' <span class="chip-count">' + k + '</span></a>' : ""; }).join("");
+        (Array.isArray(data.categorias) && data.categorias.length ? data.categorias : CATS).map(function (c) { var slug = c.slug || c.id; var nombre = c.nombre || c.name || slug; var k = list.filter(function (n) { return n.categoria === slug; }).length; return '<a class="chip" href="/seccion/' + esc(slug) + '/" data-filter="' + esc(slug) + '">' + esc(nombre) + ' <span class="chip-count">' + k + '</span></a>'; }).join("");
       RE.runModule("filters");
     }
     var m = /^\/seccion\/([^/]+)\//.exec(location.pathname), sg = m && document.querySelector(".portal-main .news-grid");
@@ -838,3 +838,37 @@ document.addEventListener("click", function (e) {
   }
   requestAnimationFrame(step);
 });
+
+/* === MARQUESINA EDITORIAL DE AUSPICIANTES (EDITABLE EN /ADMIN) === */
+(function renderEditorialSponsors() {
+  function run() {
+    var band = document.getElementById("editorial-sponsors-band");
+    var track = document.getElementById("esp-marquee-track");
+    if (!band || !track) return;
+    var rawEsp = Array.isArray(data && data.editorialSponsors) ? data.editorialSponsors.filter(function (x) { return x && x.activo !== false; }) : null;
+    var items = rawEsp !== null ? rawEsp : [
+      { nombre: "Yetapa Mates", rubro: "ARTESANÍA REGIONAL", desc: "Identidad litoraleña en cada mate", siglas: "YM", url: "/publicidad.html" },
+      { nombre: "La Colorada", rubro: "CARNES & VINOS", desc: "Producción cruceña · Av. Juan Bra...", siglas: "LC", url: "/publicidad.html" },
+      { nombre: "Tu marca aquí", rubro: "ESPACIO PUBLICITARIO", desc: "Consultá planes en Radio Éxito 105.1", siglas: "+", url: "/publicidad.html" }
+    ];
+    if (!items.length) { band.style.display = "none"; return; }
+    band.style.display = "";
+    var cardsHtml = items.map(function (it) {
+      var siglas = esc(it.siglas || (it.nombre || "RE").slice(0, 2).toUpperCase());
+      var avatar = it.imagen ? '<img src="' + esc(it.imagen) + '" alt="' + esc(it.nombre || "") + '">' : siglas;
+      var href = it.url ? esc(it.url) : "/publicidad.html";
+      var target = /^https?:///i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return '<a class="esp-card" href="' + href + '"' + target + '>' +
+        '<div class="esp-avatar">' + avatar + '</div>' +
+        '<div class="esp-info">' +
+          '<div class="esp-name">' + esc(it.nombre || "") + '</div>' +
+          '<div class="esp-rubro">' + esc(it.rubro || "") + '</div>' +
+          '<div class="esp-desc">' + esc(it.desc || "") + '</div>' +
+        '</div></a>';
+    }).join("");
+    track.innerHTML = cardsHtml + cardsHtml;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+  window.addEventListener("re:data-updated", run);
+})();

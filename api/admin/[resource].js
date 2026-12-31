@@ -31,6 +31,19 @@ const VALID = {
     if (!out.length) throw new Error("Debe quedar al menos una categoría activa.");
     return out;
   },
+  async editorialSponsors(v) {
+    return arr(v, 60).map((s, i) => ({
+      id: String(s.id || rid()).slice(0, 30),
+      nombre: S.text(s.nombre, 80),
+      rubro: S.text(s.rubro, 60),
+      desc: S.text(s.desc, 120),
+      siglas: S.text(s.siglas, 4),
+      imagen: S.safeUrl(s.imagen),
+      url: S.safeUrl(s.url),
+      activo: s.activo !== false,
+      orden: parseInt(s.orden, 10) || i
+    })).filter((s) => s.nombre);
+  },
   async publicidades(v) {
     return arr(v, 80).map((s, i) => ({ id: String(s.id || rid()).slice(0, 30), nombre: S.text(s.nombre, 80), imagen: S.safeUrl(s.imagen), url: S.safeUrl(s.url), activo: s.activo !== false, orden: parseInt(s.orden, 10) || i })).filter((s) => s.imagen);
   },

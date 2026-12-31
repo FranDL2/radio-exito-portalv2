@@ -5,7 +5,7 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var app = $("#app"), D = null, tab = "noticias", user = "";
   var DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-  var TABS = [["noticias", "Noticias"], ["sponsors", "Sponsors y banners"], ["publicidades", "Publicidades (sección)"], ["hero", "Banner principal"], ["programas", "Programación"], ["nosotros", "Nosotros"], ["equipo", "Equipo"], ["resenas", "Reseñas"], ["mensajes", "Mensajes"], ["stream", "Streaming"]];
+  var TABS = [["noticias", "Noticias"], ["sponsors", "Sponsors y banners"], ["marquesina", "Auspiciantes (Franja 2)"], ["publicidades", "Publicidades (sección)"], ["hero", "Banner principal"], ["programas", "Programación"], ["nosotros", "Nosotros"], ["equipo", "Equipo"], ["resenas", "Reseñas"], ["mensajes", "Mensajes"], ["stream", "Streaming"]];
 
   function api(method, path, body) {
     return fetch(path, { method: method, credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Requested-With": "re-admin" }, body: body ? JSON.stringify(body) : undefined })
@@ -33,7 +33,7 @@
       '<nav class="tabs" role="tablist">' + TABS.map(function (t) { var n = t[0] === "resenas" ? pend : t[0] === "mensajes" ? unread : 0; return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (n ? '<span class="n">' + n + '</span>' : "") + '</button>'; }).join("") + '</nav><div class="wrap" id="view"></div>';
     $("#out").onclick = function () { api("POST", "/api/auth/logout").then(function () { loginView(); }); };
     app.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; api("GET", "/api/admin/data").then(function (d) { D = d; render(); }).catch(function (e) { if (e.status === 401) loginView(); else toast(e.message, true); }); }; });
-    ({ noticias: vNews, sponsors: vSponsors, publicidades: vPublicidades, hero: vHero, programas: vPrograms, nosotros: vNos, equipo: vTeam, resenas: vReviews, mensajes: vMsgs, stream: vStream })[tab]($("#view"));
+    ({ noticias: vNews, sponsors: vSponsors, marquesina: vEditorialSponsors, publicidades: vPublicidades, hero: vHero, programas: vPrograms, nosotros: vNos, equipo: vTeam, resenas: vReviews, mensajes: vMsgs, stream: vStream })[tab]($("#view"));
   }
 
   /* ---------- Imágenes: subir archivo (se reduce y se guarda) o pegar URL, con vista previa ---------- */
@@ -438,6 +438,55 @@ save("news", kv, futuro ? "Noticia programada ✓" : isNew ? "Noticia publicada 
     var list = D.kv.contact || [];
     v.innerHTML = '<h2>Mensajes del formulario de contacto</h2>' + (list.length ? list.map(function (m, i) { return '<div class="card item" data-i="' + i + '"><div class="row"><div class="grow"><h3>' + esc(m.nombre) + ' <small>· <a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a> · ' + esc(arTime(m.fecha).replace("T", " ")) + '</small> ' + (m.leido ? "" : '<span class="tag a">Nuevo</span>') + '</h3><p style="color:var(--t);margin:.4em 0 0;white-space:pre-wrap">' + esc(m.mensaje) + '</p></div><div class="row">' + (m.leido ? "" : '<button class="btn sm" data-a="read">Marcar leído</button>') + '<button class="btn sm d" data-a="del">Eliminar</button></div></div></div>'; }).join("") : '<p class="card">No hay mensajes.</p>');
     v.querySelectorAll("[data-i]").forEach(function (c) { var i = +c.dataset.i; c.querySelectorAll("[data-a]").forEach(function (b) { b.onclick = function () { var nl = list.slice(); if (b.dataset.a === "del") nl.splice(i, 1); else nl[i] = Object.assign({}, nl[i], { leido: true }); save("contact", nl, "Listo ✓").then(render).catch(function () {}); }; }); });
+  }
+
+  /* ---------- Auspiciantes Marquesina Editorial (Franja 2) ---------- */
+  function vEditorialSponsors(v) {
+    var list = JSON.parse(JSON.stringify((D.kv && D.kv.editorialSponsors) || [
+      { nombre: "Yetapa Mates", rubro: "ARTESANÍA REGIONAL", desc: "Identidad litoraleña en cada mate", siglas: "YM", imagen: "", url: "", activo: true, orden: 0 },
+      { nombre: "La Colorada", rubro: "CARNES & VINOS", desc: "Producción cruceña · Av. Juan Bra...", siglas: "LC", imagen: "", url: "", activo: true, orden: 1 },
+      { nombre: "Tu marca aquí", rubro: "ESPACIO PUBLICITARIO", desc: "Consultá planes en Radio Éxito 105.1", siglas: "+", imagen: "", url: "", activo: true, orden: 2 }
+    ]));
+    list.sort(function (a, b) { return (a.orden || 0) - (b.orden || 0); });
+    function draw() {
+      v.innerHTML = '<div class="bar"><h2 style="margin:0">Auspiciantes (Franja 2 · Marquesina)</h2><span class="sp"></span><button class="btn" id="add-esp">+ Agregar</button><button class="btn p" id="sv-esp">Guardar cambios</button></div><p>Se muestra en la portada debajo de la grilla de noticias 3×8 (antes de La radio en números). Podés usar logo/imagen o iniciales.</p>' +
+        (list.length ? "" : '<p class="card">No hay auspiciantes cargados en esta franja.</p>') +
+        list.map(function (s, i) {
+          return '<div class="card" data-ei="' + i + '">' +
+            '<div class="row">' +
+              '<div class="grow"><label>Nombre</label><input type="text" data-ef="nombre" value="' + esc(s.nombre || "") + '"></div>' +
+              '<div class="grow"><label>Rubro (etiqueta naranja)</label><input type="text" data-ef="rubro" value="' + esc(s.rubro || "") + '" placeholder="Ej: ARTESANÍA REGIONAL"></div>' +
+              '<div style="width:90px"><label>Iniciales</label><input type="text" maxlength="3" data-ef="siglas" value="' + esc(s.siglas || "") + '" placeholder="YM"></div>' +
+            '</div>' +
+            '<div class="row" style="margin-top:8px">' +
+              '<div class="grow"><label>Descripción / Dirección</label><input type="text" data-ef="desc" value="' + esc(s.desc || "") + '"></div>' +
+              '<div class="grow"><label>Enlace (opcional)</label><input type="url" data-ef="url" value="' + esc(s.url || "") + '" placeholder="https://…"></div>' +
+            '</div>' +
+            '<div id="esp-img-' + i + '" style="margin-top:8px"></div>' +
+            '<div class="row" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" data-ef="activo"' + (s.activo !== false ? " checked" : "") + '> Activo</label><span class="sp grow"></span><button class="btn sm" data-em="-1"' + (i ? "" : " disabled") + '>↑</button><button class="btn sm" data-em="1"' + (i < list.length - 1 ? "" : " disabled") + '>↓</button><button class="btn sm d" data-ed="1">Quitar</button></div>' +
+          '</div>';
+        }).join("");
+      v.querySelectorAll("[data-ei]").forEach(function (c) {
+        var i = +c.dataset.ei;
+        c.querySelectorAll("[data-ef]").forEach(function (inp) {
+          inp.onchange = function () { list[i][inp.dataset.ef] = inp.type === "checkbox" ? inp.checked : inp.value.trim(); };
+        });
+        imageField($("#esp-img-" + i), list[i].imagen || "", function (u) { list[i].imagen = u; });
+        c.querySelectorAll("[data-em]").forEach(function (b) {
+          b.onclick = function () { var d = +b.dataset.em, t = list[i]; list[i] = list[i + d]; list[i + d] = t; draw(); };
+        });
+        c.querySelector("[data-ed]").onclick = function () { list.splice(i, 1); draw(); };
+      });
+      $("#add-esp").onclick = function () {
+        list.push({ nombre: "Nuevo auspiciante", rubro: "RUBRO COMERCIAL", desc: "La Cruz, Corrientes", siglas: "RE", imagen: "", url: "", activo: true, orden: list.length });
+        draw();
+      };
+      $("#sv-esp").onclick = function () {
+        list.forEach(function (s, i) { s.orden = i; });
+        save("editorialSponsors", list, "Franja 2 de auspiciantes guardada ✓");
+      };
+    }
+    draw();
   }
 
   /* ---------- Equipo ---------- */
