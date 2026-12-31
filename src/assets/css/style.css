@@ -1845,7 +1845,7 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
 .tiempo-aire, .tiempo-aire *, .stat[data-stat-id="tiempo-aire"] .stat-num, .stat[data-stat-id="tiempo-aire"] .stat-num * { color: #b86d4e !important; }
 [data-theme="dark"] .tiempo-aire, [data-theme="dark"] .tiempo-aire *, [data-theme="dark"] .stat[data-stat-id="tiempo-aire"] .stat-num, [data-theme="dark"] .stat[data-stat-id="tiempo-aire"] .stat-num * { color: #cb8f65 !important; }
 
-.sponsor-item:hover, .sponsors-track a:hover, .sponsor-card:hover { transform: scale(1.06) !important; z-index: 5 !important; }
+
 .sponsor-item img, .sponsors-track img, .sponsor-card img { image-rendering: high-quality !important; backface-visibility: hidden !important; }
 
 /* === ZOOM GRANDE ORIGINAL CON NITIDEZ HD EN AUSPICIANTES Y /PUBLICIDAD === */
@@ -1877,3 +1877,50 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
 .esp-name { font-size: 1.12rem !important; }
 .esp-rubro { font-size: 0.76rem !important; margin: 3px 0 4px !important; }
 .esp-desc { font-size: 0.9rem !important; }
+
+/* === FIX BORDE FRANJA 2 + TEXTO BLANCO EN NOTICIAS OSCURO + REPRODUCTOR VIDRIO === */
+.esp-marquee { padding: 8px 0 !important; }
+
+[data-theme="dark"] .article-body, [data-theme="dark"] .article-body p,
+[data-theme="dark"] .article-body li, [data-theme="dark"] .article-body span,
+[data-theme="dark"] .article-content, [data-theme="dark"] .article-content p,
+[data-theme="dark"] .noticia-body, [data-theme="dark"] .noticia-body p,
+[data-theme="dark"] article p, [data-theme="dark"] article li {
+  color: #e2e8f0 !important;
+}
+[data-theme="dark"] .article-body strong, [data-theme="dark"] .article-body b,
+[data-theme="dark"] .article-content strong, [data-theme="dark"] .article-content b,
+[data-theme="dark"] article strong, [data-theme="dark"] article b {
+  color: #ffffff !important;
+}
+
+.player-bar, .audio-player, #player-bar, .mini-player, .sticky-player {
+  background: rgba(22, 32, 48, 0.76) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  border-top: 1px solid rgba(203, 143, 101, 0.28) !important;
+}
+[data-theme="light"] .player-bar, [data-theme="light"] .audio-player,
+[data-theme="light"] #player-bar, [data-theme="light"] .mini-player,
+[data-theme="light"] .sticky-player {
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  border-top: 1px solid rgba(36, 51, 72, 0.14) !important;
+}
+
+/* === RESTAURAR ZOOM GRANDE ORIGINAL (1.32) CON NITIDEZ HD EN FRANJA 1 Y /PUBLICIDAD === */
+.sponsor-strip { overflow: visible !important; }
+.sponsor-strip .marquee-wrap { overflow-x: clip !important; overflow-y: visible !important; padding-top: 28px !important; margin-top: -28px !important; }
+.marquee-item:hover .sponsor-card {
+  transform: translateY(-14px) scale(1.32) !important;
+  transform-origin: center bottom !important;
+  z-index: 40 !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--accent) !important;
+}
+.marquee-item .sponsor-card, .marquee-item .sponsor-card img {
+  will-change: auto !important;
+  backface-visibility: visible !important;
+  image-rendering: -webkit-optimize-contrast !important;
+}
