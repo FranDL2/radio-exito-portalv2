@@ -34,7 +34,7 @@
     var el = e.target.closest && e.target.closest(".m-share-link");
     if (!el || (e.type === "keydown" && e.key !== "Enter")) return;
     e.preventDefault(); e.stopPropagation();
-    window.open(el.getAttribute("data-share"), "_blank", "noopener,noreferrer");
+    var u = el.getAttribute("data-share") || ""; if (/^https?:\/\//i.test(u)) { window.open(u, "_blank", "noopener,noreferrer"); }
   }
   window.addEventListener("click", onShare, true);
   window.addEventListener("keydown", onShare, true);
@@ -925,7 +925,8 @@ document.addEventListener("click", function (e) {
 
 
 
-/* === GLOBAL_SHARE_HANDLER: ENLACES REALES DE COMPARTIR SIN ABOUT:BLANK#BLOCKED === */
+
+/* === GLOBAL_SHARE_HANDLER: URLS COMPLETAS + DATA-NO-ROUTER (PC Y CELULAR) === */
 (function initGlobalShare() {
   function copyText(txt) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -942,70 +943,45 @@ document.addEventListener("click", function (e) {
     return Promise.resolve();
   }
 
-  function getContext(el) {
-    var card = el && el.closest ? el.closest(".card") : null;
-    var rawUrl = (el && el.getAttribute("data-share-url")) || (card && card.getAttribute("href")) || window.location.href;
-    var shareUrl;
-    try { shareUrl = new URL(rawUrl, window.location.origin).href; } catch (err) { shareUrl = window.location.href; }
-    var h1 = document.querySelector("[data-article] h1, article h1");
-    var cardH = card && card.querySelector("h2, h3");
-    var shareTitle = (el && el.getAttribute("data-share-title")) || (cardH && cardH.textContent.trim()) || (h1 && h1.textContent.trim()) || document.title;
-    return { url: shareUrl, title: shareTitle };
-  }
+  function hydrateShareLinks() {
+    var art = document.querySelector("[data-article], article");
+    var h1 = art && art.querySelector("h1");
+    var title = (art && art.getAttribute("data-title")) || (h1 && h1.textContent.trim()) || document.title;
+    var url = window.location.href.split("#")[0];
+    var msg = "Mirá esta noticia de Radio Éxito 105.1 FM:\n\n" + title + "\n\n" + url;
 
-  function hydrateShareLinks(scope) {
-    var root = scope || document;
-    root.querySelectorAll("a[data-share]").forEach(function (a) {
+    document.querySelectorAll("a[data-share]").forEach(function (a) {
       var kind = a.getAttribute("data-share");
-      var ctx = getContext(a);
-      var encUrl = encodeURIComponent(ctx.url);
-      var encText = encodeURIComponent(ctx.title + " — Radio Éxito 105.1 FM");
-      var encWa = encodeURIComponent(ctx.title + " — Radio Éxito 105.1 FM\n" + ctx.url);
-
+      if (/^https?:\/\//i.test(kind)) return;
+      a.setAttribute("data-no-router", "");
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
       if (kind === "whatsapp") {
-        a.href = "https://whatsapp.com" + encWa;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        a.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msg);
       } else if (kind === "facebook") {
-        a.href = "https://facebook.com" + encUrl;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        a.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
       } else if (kind === "x" || kind === "twitter") {
-        a.href = "https://twitter.com" + encText + "&url=" + encUrl;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        a.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + encodeURIComponent(url);
       } else if (kind === "instagram") {
         a.href = "https://instagram.com";
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
       }
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { hydrateShareLinks(document); });
-  } else {
-    hydrateShareLinks(document);
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hydrateShareLinks);
+  else hydrateShareLinks();
 
   document.addEventListener("click", function (e) {
     if (e.target.closest(".share-open, [aria-controls='share-sheet']")) {
-      setTimeout(function () { hydrateShareLinks(document); }, 10);
+      hydrateShareLinks();
       return;
     }
-
     var btn = e.target.closest("[data-share]");
     if (!btn) return;
     var kind = btn.getAttribute("data-share");
-    var ctx = getContext(btn);
-
-    if (kind === "whatsapp" || kind === "facebook" || kind === "x" || kind === "twitter") {
-      hydrateShareLinks(btn.parentElement || document);
-      return;
-    }
-
+    var url = window.location.href.split("#")[0];
     if (kind === "instagram") {
-      copyText(ctx.url);
+      copyText(url);
       var lbl = btn.querySelector(".share-text");
       if (lbl) {
         var prev = lbl.textContent;
@@ -1014,14 +990,11 @@ document.addEventListener("click", function (e) {
       }
       if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
         e.preventDefault();
-        navigator.share({ title: ctx.title, text: ctx.title, url: ctx.url }).catch(function () {});
+        navigator.share({ title: document.title, url: url }).catch(function () {});
       }
-      return;
-    }
-
-    if (kind === "copy") {
+    } else if (kind === "copy") {
       e.preventDefault();
-      copyText(ctx.url).then(function () {
+      copyText(url).then(function () {
         var lbl = btn.querySelector(".share-text") || btn;
         var prev = lbl.textContent;
         lbl.textContent = "¡Enlace copiado! ✓";
