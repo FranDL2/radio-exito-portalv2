@@ -840,13 +840,15 @@ document.addEventListener("click", function (e) {
 });
 
 
-/* === MARQUESINA EDITORIAL DE AUSPICIANTES (EDITABLE EN /ADMIN) === */
+
+/* === MARQUESINA EDITORIAL DE AUSPICIANTES (PERSISTENTE EN SPA + EDITABLE EN /ADMIN) === */
 (function () {
   var DEF = [
     { nombre: "Yetapa Mates", rubro: "ARTESANÍA REGIONAL", desc: "Identidad litoraleña en cada mate", siglas: "YM", url: "/publicidad.html" },
     { nombre: "La Colorada", rubro: "CARNES & VINOS", desc: "Producción cruceña · Av. Juan Bra...", siglas: "LC", url: "/publicidad.html" },
     { nombre: "Tu marca aquí", rubro: "ESPACIO PUBLICITARIO", desc: "Consultá planes en Radio Éxito 105.1", siglas: "+", url: "/publicidad.html" }
   ];
+  window.__RE_ESP_CACHE = window.__RE_ESP_CACHE || null;
   function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function paint(list) {
     var band = document.getElementById("editorial-sponsors-band"), track = document.getElementById("esp-marquee-track");
@@ -861,11 +863,24 @@ document.addEventListener("click", function (e) {
       var tg = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
       return '<a class="esp-card" href="' + href + '"' + tg + '><div class="esp-avatar">' + av + '</div><div class="esp-info"><div class="esp-name">' + escH(it.nombre || "") + '</div><div class="esp-rubro">' + escH(it.rubro || "") + '</div><div class="esp-desc">' + escH(it.desc || "") + '</div></div></a>';
     }).join("");
-    track.innerHTML = html + html;
+    if (track.getAttribute("data-rendered") !== String(items.length) || !track.innerHTML) {
+      track.innerHTML = html + html;
+      track.setAttribute("data-rendered", String(items.length));
+    }
   }
   function boot() {
-    paint(null);
-    fetch("/api/public").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && Array.isArray(d.editorialSponsors)) paint(d.editorialSponsors); }).catch(function () {});
+    paint(window.__RE_ESP_CACHE);
+    if (!window.__RE_ESP_FETCHING) {
+      window.__RE_ESP_FETCHING = true;
+      fetch("/api/public").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && Array.isArray(d.editorialSponsors)) { window.__RE_ESP_CACHE = d.editorialSponsors; paint(window.__RE_ESP_CACHE); }
+      }).catch(function () {}).finally(function () { window.__RE_ESP_FETCHING = false; });
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  window.addEventListener("popstate", boot);
+  new MutationObserver(function () {
+    var t = document.getElementById("esp-marquee-track");
+    if (t && !t.innerHTML) paint(window.__RE_ESP_CACHE);
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();
