@@ -1981,42 +1981,142 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   transform: translateY(-1px);
 }
 
-/* === GUIA VISUAL CAMBIOS 1, 2, 3 Y 4 (SIN CAMBIO 5) === */
 
-/* 1. Volanta limpia: sin fondo azulado ni borde, solo texto cobre editorial */
+/* === AJUSTES FINALES: FRANJA ADAPTATIVA, VOLANTA LIMPIA ABAJO DE FOTO, PUBLICIDAD ALINEADA Y REDES === */
+
+/* A. Volanta limpia debajo de la foto a la izquierda en TODAS las noticias (sin fondo ni caja) */
+#featured-news-grid .card-tag-row,
+.featured-news-grid-12 .card-tag-row,
+#asymmetric-grid .card-tag-row,
+.card .card-tag-row,
+.card-body .card-tag-row,
+.stacked-content .card-tag-row {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  margin: 0 0 8px 0 !important;
+  align-self: flex-start !important;
+}
 .card-tag, .card-lead .card-tag, #featured-news-grid .card-tag, .featured-news-grid-12 .card-tag,
 #asymmetric-grid .card-tag, [data-theme="light"] .card-tag {
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
   border-radius: 0 !important;
-  color: #b86d4e !important;
+  color: #cb8f65 !important;
   font-size: 0.74rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   box-shadow: none !important;
 }
-[data-theme="dark"] .card-tag, [data-theme="dark"] .card-lead .card-tag {
-  color: #cb8f65 !important;
+[data-theme="light"] .card-tag, [data-theme="light"] .card-lead .card-tag {
+  color: #b86d4e !important;
 }
 
-/* 2. Tarjeta de publicidad con el mismo alto que las noticias (sin huecos) */
-.pub-card, .publicidad-card, .ad-card, .news-grid > aside, #featured-news-grid > aside {
+/* B. Franja de auspiciantes: altura grande (112px) pero ancho ADAPTATIVO (cuadrada si es cuadrada, sin huecos) */
+.sponsor-strip .marquee {
+  padding: 20px 0 !important;
+  margin: 0 !important;
+}
+.marquee-item {
+  height: 112px !important;
+  width: auto !important;
+  padding: 0 8px !important;
+}
+.marquee-item .sponsor-card {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 112px !important;
+  padding: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+.marquee-item .sponsor-card img {
+  height: 112px !important;
+  width: auto !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+.marquee-item:hover .sponsor-card {
+  transform: scale(1.05) !important;
+  transform-origin: center center !important;
+  z-index: 20 !important;
+  border-color: #b86d4e !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* C. Tarjeta de publicidad con estructura identica a las noticias */
+.pub-inline-card {
   height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  border-radius: 16px !important;
   overflow: hidden !important;
 }
-.pub-card img, .publicidad-card img, .ad-card img {
+.pub-inline-media {
+  position: relative !important;
   width: 100% !important;
   aspect-ratio: 16 / 10 !important;
+  background: #f8fafc !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px !important;
+  overflow: hidden !important;
+}
+.pub-inline-media img {
+  width: 100% !important;
+  height: 100% !important;
   object-fit: contain !important;
+  border-radius: 8px !important;
+}
+.pub-inline-badge {
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  left: auto !important;
+  background: rgba(36, 51, 72, 0.92) !important;
+  color: #ffffff !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  z-index: 2 !important;
+}
+.pub-inline-body {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.pub-inline-foot {
+  margin-top: 12px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--line) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 0.78rem !important;
+  color: var(--muted) !important;
+}
+.pub-inline-cta {
+  color: #cb8f65 !important;
+  font-weight: 700 !important;
 }
 
-/* 3. Redes sociales sobrias en barra superior (a la izquierda de la lupa) */
+/* D. Iconos de redes sociales a la izquierda de la lupa en header */
 .header-socials {
   display: inline-flex;
   align-items: center;
@@ -2040,26 +2140,3 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   background: rgba(203, 143, 101, 0.12);
 }
 @media (max-width: 640px) { .header-socials { display: none; } }
-
-/* 4. Marquesina de auspiciantes mas grande y con zoom sutil (5%) sin pisar el titulo */
-.sponsor-strip .marquee {
-  padding: 24px 0 !important;
-  margin: 0 !important;
-}
-.marquee-item {
-  height: 118px !important;
-  padding: 0 10px !important;
-}
-.marquee-item .sponsor-card {
-  width: 240px !important;
-  height: 118px !important;
-  border-radius: 16px !important;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
-}
-.marquee-item:hover .sponsor-card {
-  transform: scale(1.05) !important;
-  transform-origin: center center !important;
-  z-index: 20 !important;
-  border-color: #b86d4e !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35) !important;
-}
