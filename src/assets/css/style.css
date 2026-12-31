@@ -1968,3 +1968,15 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
 .share-card-box .sh-fb:hover { background: #1877f2; border-color: #1877f2; color: #fff; }
 .share-card-box .sh-x:hover { background: #0f172a; border-color: #cbd5e1; color: #fff; }
 .share-card-box .sh-copy:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+
+/* === HOVER COBRE UNIFICADO EN TODOS LOS BOTONES DE COMPARTIR === */
+.share-card-box .sh-wa:hover,
+.share-card-box .sh-ig:hover,
+.share-card-box .sh-fb:hover,
+.share-card-box .sh-x:hover,
+.share-card-box .sh-copy:hover {
+  background: var(--accent-strong) !important;
+  border-color: var(--accent-strong) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
