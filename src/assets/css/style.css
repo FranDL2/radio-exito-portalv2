@@ -2292,3 +2292,18 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
     width: 100% !important;
   }
 }
+
+
+/* MOBILE_HERO_KICKER_ONELINE: SUBTITULO DEL BANNER EN UNA SOLA LINEA EN CELULAR */
+@media (max-width: 640px) {
+  .hero-kicker,
+  .hero-copy > p:first-child,
+  .hero-brand p:first-of-type {
+    font-size: clamp(0.60rem, 2.55vw, 0.78rem) !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+}
