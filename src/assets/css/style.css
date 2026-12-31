@@ -1980,3 +1980,86 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   color: #ffffff !important;
   transform: translateY(-1px);
 }
+
+/* === GUIA VISUAL CAMBIOS 1, 2, 3 Y 4 (SIN CAMBIO 5) === */
+
+/* 1. Volanta limpia: sin fondo azulado ni borde, solo texto cobre editorial */
+.card-tag, .card-lead .card-tag, #featured-news-grid .card-tag, .featured-news-grid-12 .card-tag,
+#asymmetric-grid .card-tag, [data-theme="light"] .card-tag {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: #b86d4e !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .card-tag, [data-theme="dark"] .card-lead .card-tag {
+  color: #cb8f65 !important;
+}
+
+/* 2. Tarjeta de publicidad con el mismo alto que las noticias (sin huecos) */
+.pub-card, .publicidad-card, .ad-card, .news-grid > aside, #featured-news-grid > aside {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+.pub-card img, .publicidad-card img, .ad-card img {
+  width: 100% !important;
+  aspect-ratio: 16 / 10 !important;
+  object-fit: contain !important;
+}
+
+/* 3. Redes sociales sobrias en barra superior (a la izquierda de la lupa) */
+.header-socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px;
+  margin-right: 4px;
+  border-right: 1px solid var(--line);
+}
+.header-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.header-socials a:hover {
+  color: #cb8f65;
+  background: rgba(203, 143, 101, 0.12);
+}
+@media (max-width: 640px) { .header-socials { display: none; } }
+
+/* 4. Marquesina de auspiciantes mas grande y con zoom sutil (5%) sin pisar el titulo */
+.sponsor-strip .marquee {
+  padding: 24px 0 !important;
+  margin: 0 !important;
+}
+.marquee-item {
+  height: 118px !important;
+  padding: 0 10px !important;
+}
+.marquee-item .sponsor-card {
+  width: 240px !important;
+  height: 118px !important;
+  border-radius: 16px !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+.marquee-item:hover .sponsor-card {
+  transform: scale(1.05) !important;
+  transform-origin: center center !important;
+  z-index: 20 !important;
+  border-color: #b86d4e !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35) !important;
+}
