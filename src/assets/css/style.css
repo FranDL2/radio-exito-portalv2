@@ -1988,3 +1988,20 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   margin: 0 0 8px 0 !important;
   align-self: flex-start !important;
 }
+
+/* === BAJAR .card-tag-row DEBAJO DE LA IMAGEN A LA IZQUIERDA EN TODAS LAS NOTICIAS === */
+.card-body .card-tag-row,
+.news-card-body .card-tag-row,
+.card .card-tag-row {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 0 8px 0 !important;
+  align-self: flex-start !important;
+}
