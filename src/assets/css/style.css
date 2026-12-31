@@ -2207,3 +2207,30 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   background: transparent !important;
   align-self: flex-start !important;
 }
+
+/* === AIRE SIMETRICO EN LAS 2 NOTICIAS LATERALES + RESPONSIVE MOVIL === */
+.card-stacked {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.stacked-content {
+  padding: 14px 16px 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+.stacked-content h3 {
+  margin: 0 0 6px 0 !important;
+  line-height: 1.28 !important;
+}
+@media (max-width: 768px) {
+  .stacked-content {
+    padding: 14px 15px 15px !important;
+  }
+  .pub-inline-foot {
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    font-size: 0.76rem !important;
+  }
+}
