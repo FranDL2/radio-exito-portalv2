@@ -45,7 +45,7 @@ const VALID = {
     })).filter((s) => s.nombre);
   },
   async publicidades(v) {
-    return arr(v, 80).map((s, i) => ({ id: String(s.id || rid()).slice(0, 30), nombre: S.text(s.nombre, 80), imagen: S.safeUrl(s.imagen), url: S.safeUrl(s.url), activo: s.activo !== false, orden: parseInt(s.orden, 10) || i })).filter((s) => s.imagen);
+    return arr(v, 80).map((s, i) => ({ id: String(s.id || rid()).slice(0, 30), nombre: S.text(s.nombre, 80), whatsapp: S.text(s.whatsapp, 40), imagen: S.safeUrl(s.imagen), url: S.safeUrl(s.url), activo: s.activo !== false, orden: parseInt(s.orden, 10) || i })).filter((s) => s.imagen);
   },
   async sponsors(v) {
     return arr(v, 60).map((s, i) => ({ id: String(s.id || rid()).slice(0, 30), nombre: S.text(s.nombre, 80), imagen: S.safeUrl(s.imagen), url: S.safeUrl(s.url), activo: s.activo !== false, orden: parseInt(s.orden, 10) || i, posicion: "home" })).filter((s) => s.imagen);

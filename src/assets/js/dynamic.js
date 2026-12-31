@@ -757,12 +757,31 @@ function article() {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function buildAdCard(s) {
-    var img = '<img src="' + escAd(s.imagen) + '" alt="' + escAd(s.nombre || "Publicidad") + '" loading="lazy" decoding="async">';
-    var badge = '<span class="pub-inline-badge">Publicidad</span>';
-    if (s.url) {
-      return '<a class="card pub-inline-card" href="' + escAd(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escAd(s.nombre || "Auspiciante") + '">' + img + badge + '</a>';
+    var title = escAd(s.nombre || "Auspiciante local");
+    var img = '<img src="' + escAd(s.imagen) + '" alt="' + title + '" loading="lazy" decoding="async">';
+    var media = '<div class="pub-inline-media">' + img + '</div>';
+    var rawWa = String(s.whatsapp || "").trim();
+    var digits = rawWa.replace(/\D+/g, "");
+    var waHref = "";
+    if (digits) {
+      var intl = digits.indexOf("54") === 0 ? digits : "549" + digits.replace(/^0+/, "");
+      waHref = "https://wa.me" + intl + "?text=" + encodeURIComponent("Hola " + (s.nombre || "") + ", vi su publicidad en Radio Éxito 105.1 FM.");
     }
-    return '<div class="card pub-inline-card">' + img + badge + '</div>';
+    var targetHref = waHref || s.url || "";
+    var foot = rawWa
+      ? '<div class="pub-inline-foot"><span>WhatsApp: ' + escAd(rawWa) + '</span><span class="pub-inline-cta">Consultar →</span></div>'
+      : (s.url
+        ? '<div class="pub-inline-foot"><span>Espacio comercial</span><span class="pub-inline-cta">Consultar →</span></div>'
+        : '<div class="pub-inline-foot"><span>Auspiciante en La Cruz</span></div>');
+    var body = '<div class="card-body pub-inline-body">' +
+      '<div><span class="card-tag-row"><span class="card-tag">Publicidad</span></span>' +
+      '<h3>' + title + '</h3>' +
+      '<p class="card-excerpt-grid">Comercio y servicio adherido a Radio Éxito 105.1 FM.</p></div>' +
+      foot + '</div>';
+    if (targetHref) {
+      return '<a class="card pub-inline-card" href="' + escAd(targetHref) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + '">' + media + body + '</a>';
+    }
+    return '<div class="card pub-inline-card">' + media + body + '</div>';
   }
   function injectIntoGrid(grid, ads) {
     if (!grid || !ads.length) return;
