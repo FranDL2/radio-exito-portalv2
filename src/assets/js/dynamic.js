@@ -86,8 +86,8 @@
           var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
           var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
           return '<a class="card card-stacked" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
-            '<div class="stacked-media">' + img + '<span class="card-tag-row"><span class="card-tag">' + esc(catName(n.categoria)) + '</span></span></div>' +
-            '<div class="stacked-content"><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + mobileExtras(n) + '</div>' +
+            '<div class="stacked-media">' + img + '</div>' +
+            '<div class="stacked-content"><span class="card-tag-row"><span class="card-tag">' + esc(catName(n.categoria)) + '</span></span><h3>' + esc(n.title) + '</h3>' + '<time class="smart-date" datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time>' + mobileExtras(n) + '</div>' +
             '</a>';
         }).join("");
       }
