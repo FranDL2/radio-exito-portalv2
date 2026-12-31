@@ -37,6 +37,7 @@
         var next = doc.getElementById("main-content");
         if (!next) throw new Error("sin-main");
         main.innerHTML = next.innerHTML;
+        if (typeof window.RE_hydrateShare === 'function') window.RE_hydrateShare();
         document.title = doc.title;
         syncHead(doc);
         markActive(url);

@@ -43,6 +43,7 @@
       var msg = "Mirá esta noticia de " + (RE.config.STATION_NAME || "Radio Éxito 105.1 FM") + ":\n\n" + title + "\n\n" + url;
       return { title: title, url: url, msg: msg };
     }
+    window.RE_hydrateShare = refreshHrefs;
     function refreshHrefs() {
       var d = getShareData();
       document.querySelectorAll("a[data-share]").forEach(function (btn) {
