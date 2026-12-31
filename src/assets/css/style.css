@@ -1928,3 +1928,13 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
 
 .sponsor-strip { overflow: visible !important; }
 .sponsor-strip .marquee { padding-top: 32px !important; margin-top: -32px !important; padding-bottom: 12px !important; margin-bottom: -12px !important; }
+
+/* === FIX DEFINITIVO SIN RECORTE SUPERIOR Y NITIDEZ EN MARQUEE === */
+.sponsor-strip { overflow: visible !important; }
+.sponsor-strip .marquee {
+  padding-top: 46px !important;
+  margin-top: -28px !important;
+  padding-bottom: 26px !important;
+  margin-bottom: -14px !important;
+}
+.marquee-item:hover img { transform: none !important; filter: brightness(1.04) !important; }
