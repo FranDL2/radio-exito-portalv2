@@ -7,11 +7,33 @@ title: ""
 {% set portadaNoticias = collections.noticias | portada %}
 {% set destacadas = (collections.noticias | destacadas) | limitar(3) %}
 
-<section class="hero">
+<section class="hero hero-editorial">
   <div class="container hero-grid">
-    <div class="hero-copy">
-      <h1 class="hero-title" data-stagger style="white-space: nowrap;">{{ site.nombre }}</h1>
-      <p class="hero-slogan" data-stagger data-sd="350"><span class="flip" data-flip="El valor de la palabra">El valor de la palabra</span></p>
+    <div class="hero-brand-lockup" data-stagger>
+      <div class="hero-sun-wrap" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="96" height="96">
+          <defs>
+            <linearGradient id="reHeroSun" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f39c6b"/>
+              <stop offset="55%" stop-color="#e05a2b"/>
+              <stop offset="100%" stop-color="#b83b14"/>
+            </linearGradient>
+            <clipPath id="reHeroSunClip"><circle cx="60" cy="60" r="54"/></clipPath>
+          </defs>
+          <g clip-path="url(#reHeroSunClip)">
+            <rect x="0" y="0" width="120" height="66" fill="url(#reHeroSun)"/>
+            <rect x="0" y="70" width="120" height="8" fill="url(#reHeroSun)"/>
+            <rect x="0" y="83" width="120" height="7" fill="url(#reHeroSun)"/>
+            <rect x="0" y="95" width="120" height="6" fill="url(#reHeroSun)"/>
+            <rect x="0" y="106" width="120" height="6" fill="url(#reHeroSun)"/>
+          </g>
+        </svg>
+      </div>
+      <div class="hero-brand-texts">
+        <p class="hero-kicker">Periodismo con identidad desde La Cruz, Corrientes</p>
+        <h1 class="hero-title">{{ site.nombre }}</h1>
+        <p class="hero-slogan">EL VALOR DE LA PALABRA</p>
+      </div>
     </div>
     <div class="hero-dial">{% include "components/dial.njk" %}</div>
   </div>
@@ -36,6 +58,7 @@ title: ""
             <span class="card-tag">{{ portadaNoticias.lead.data.categoria | nombreCategoria(categorias) }}</span>
           </span>
           <h2>{{ portadaNoticias.lead.data.title }}</h2>
+          {% if portadaNoticias.lead.data.resumen %}<p class="lead-excerpt">{{ portadaNoticias.lead.data.resumen | replace('^copete\s*:?\s*', '', 'i') | trim }}</p>{% endif %}
           <time class="smart-date" datetime="{{ portadaNoticias.lead.date | isoDate }}">{{ portadaNoticias.lead.date | fechaLarga }} · {{ portadaNoticias.lead.date | horaCorta }}</time>
         </div>
       </a>

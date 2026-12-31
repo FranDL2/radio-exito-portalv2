@@ -1,11 +1,6 @@
 {% set u = page.url %}
 <header class="site-header" data-header>
   <div class="container header-top">
-    <a href="/" class="brand" aria-label="{{ site.nombre }} {{ site.frecuencia }}, inicio">
-      {% include "components/logo.njk" %}
-      <span class="brand-freq">{{ site.frecuencia }}</span>
-    </a>
-
     <nav class="main-nav" aria-label="Navegación principal" data-nav>
       <span class="nav-indicator" aria-hidden="true"></span>
       <a class="nav-link" href="/"{% if u == "/" %} aria-current="page"{% endif %}><span class="lh">Inicio</span></a>
@@ -29,10 +24,6 @@
     </nav>
 
     <div class="header-actions">
-      <a class="live-badge" href="/radio-en-vivo.html" data-play-stream aria-label="Escuchar Radio Éxito en vivo ahora">
-        <span class="live-dot" aria-hidden="true"></span><span class="live-badge-text">EN VIVO</span>
-      </a>
-
       <div class="hsearch js-only" data-hsearch>
         <svg class="goo-defs" aria-hidden="true" width="0" height="0"><defs><filter id="goo" filterUnits="userSpaceOnUse" x="-1200" y="-300" width="2400" height="1200"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/><feColorMatrix in="blur" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -15" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></defs></svg>
         <form class="hsearch-form" action="/buscar.html" method="get" role="search">

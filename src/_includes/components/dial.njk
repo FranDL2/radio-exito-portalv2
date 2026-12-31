@@ -1,10 +1,19 @@
-{# Dial de FM: la aguja marca la frecuencia de la emisora (site.frecuencia). La banda FM (88–108 MHz) es la estándar. #}
+{# Dial de FM #}
 {% set pos = ((site.frecuencia | float) - 88) / 20 %}
 {% set needleIdx = pos * 40 %}
-<div class="dial" data-dial data-freq="{{ site.frecuencia }}" style="--needle: {{ pos | round(4) }}">
-  <div class="dial-top">
-    <span class="dial-band">FM</span>
-    <span class="dial-readout"><span data-dial-readout>{{ site.frecuencia }}</span><small>MHz</small></span>
+<div class="dial dial-editorial" data-dial data-freq="{{ site.frecuencia }}" style="--needle: {{ pos | round(4) }}">
+  <div class="dial-head-row">
+    <div class="dial-freq-box">
+      <div class="dial-band-line"><span class="dial-band">FM</span> <span class="dial-local-lbl">Frecuencia local</span></div>
+      <div class="dial-readout"><span data-dial-readout>{{ site.frecuencia }}</span><small>MHz</small></div>
+    </div>
+    <div class="dial-cta-box">
+      <button class="btn btn-primary dial-listen-btn" type="button" data-play-stream data-play-toggle>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span data-play-label>Escuchar ahora</span>
+      </button>
+      <button class="dial-replay-btn" type="button" data-dial-replay>Repetir sintonía</button>
+    </div>
   </div>
   <div class="dial-scale" aria-hidden="true">
     <div class="dial-ticks">

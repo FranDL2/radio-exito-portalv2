@@ -73,7 +73,7 @@
         leadStory.innerHTML = '<a class="card card-lead news-card-hover" href="' + esc(lead.url) + '" data-cat="' + esc(lead.categoria) + '"' + preview + previewImg + ' data-reveal>' +
           '<div class="lead-media">' + imgHtml + '</div>' +
           '<div class="lead-content">' +
-            tagRow + '<h2>' + esc(lead.title) + '</h2>' + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>' + mobileExtras(lead) +
+            tagRow + '<h2>' + esc(lead.title) + '</h2>' + (lead.resumen ? '<p class="lead-excerpt">' + esc(String(lead.resumen).replace(/^copete\s*:?\s*/i, "").trim()) + '</p>' : '') + '<time class="smart-date" datetime="' + esc(lead.fecha) + '">' + esc(fmt.format(new Date(lead.fecha))) + '</time>' + mobileExtras(lead) +
           '</div>' +
           '</a>';
       }
@@ -815,3 +815,26 @@ function article() {
     iObs.observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
+
+/* === REPETIR SINTONÍA DIAL 105.1 MHz === */
+document.addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("[data-dial-replay]") : null;
+  if (!btn) return;
+  var dial = document.querySelector("[data-dial]");
+  if (!dial) return;
+  var readout = dial.querySelector("[data-dial-readout]");
+  var targetFreq = parseFloat(dial.getAttribute("data-freq") || "105.1") || 105.1;
+  dial.style.setProperty("--needle", "0");
+  var start = performance.now();
+  var dur = 1100;
+  function step(now) {
+    var t = Math.min(1, (now - start) / dur);
+    var ease = 1 - Math.pow(1 - t, 3);
+    var cur = 88 + (targetFreq - 88) * ease;
+    dial.style.setProperty("--needle", ((cur - 88) / 20).toFixed(4));
+    if (readout) readout.textContent = cur.toFixed(1);
+    if (t < 1) requestAnimationFrame(step);
+    else if (readout) readout.textContent = targetFreq.toFixed(1);
+  }
+  requestAnimationFrame(step);
+});
