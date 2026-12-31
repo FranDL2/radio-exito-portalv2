@@ -1924,3 +1924,15 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   backface-visibility: visible !important;
   image-rendering: -webkit-optimize-contrast !important;
 }
+
+/* === EVITAR RECORTE SUPERIOR AL HACER ZOOM EN LA FRANJA 1 DE AUSPICIANTES === */
+#sponsors-section, .sponsor-strip, .sponsor-strip > div, .sponsor-strip .marquee, .sponsor-strip .marquee-viewport {
+  overflow-y: visible !important;
+  overflow-x: clip !important;
+}
+.sponsor-strip .marquee, .sponsor-strip .marquee-track {
+  padding-top: 38px !important;
+  margin-top: -38px !important;
+  padding-bottom: 18px !important;
+  margin-bottom: -18px !important;
+}
