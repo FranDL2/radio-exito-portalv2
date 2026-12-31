@@ -1936,3 +1936,11 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   padding-bottom: 18px !important;
   margin-bottom: -18px !important;
 }
+
+/* === FIX DEFINITIVO DE MASCARA Y RECORTE SUPERIOR EN FRANJA 1 === */
+#sponsors-section, #sponsors-section .sponsor-strip, #sponsors-section .marquee, #sponsors-section [class*="marquee"] {
+  padding-top: 44px !important;
+  margin-top: -22px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: -8px !important;
+}
