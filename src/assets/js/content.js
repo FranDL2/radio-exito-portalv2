@@ -79,22 +79,14 @@
         return;
       }
       if (type === "instagram") {
-        var shareMsg = d.title + " — Radio Éxito 105.1 FM\n" + d.url;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareMsg).catch(function () {});
-        var lblIg = btn.querySelector(".share-text") || btn.querySelector("span");
-        if (lblIg) {
-          var prevIg = lblIg.textContent;
-          lblIg.textContent = "¡Copiado! Pegalo en el MD ✓";
-          setTimeout(function () { lblIg.textContent = prevIg; }, 3200);
-        }
-        if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.url).catch(function () {});
+        var lblIg = btn.querySelector(".share-text");
+        if (lblIg) { lblIg.textContent = "Enlace copiado ✓"; setTimeout(function () { lblIg.textContent = "Instagram"; }, 2500); }
+        if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
           e.preventDefault();
-          e.stopPropagation();
-          navigator.share({ title: d.title, text: d.title + " — Radio Éxito 105.1 FM", url: d.url }).catch(function () {});
-        } else {
-          btn.href = "https://instagram.com";
+          navigator.share({ title: d.title, url: d.url }).catch(function () {});
         }
-        if (window.RE && RE.track) RE.track("article_share", { method: "instagram" });
+        RE.track("article_share", { method: "instagram" });
         return;
       }
       if (type === "copy") {
