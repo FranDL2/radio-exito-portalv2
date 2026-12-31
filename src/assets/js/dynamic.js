@@ -964,34 +964,21 @@ document.addEventListener("click", function (e) {
       } else if (kind === "x" || kind === "twitter") {
         a.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + encodeURIComponent(url);
       } else if (kind === "instagram") {
-        a.href = "https://instagram.com";
-      }
-    });
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hydrateShareLinks);
-  else hydrateShareLinks();
-
-  document.addEventListener("click", function (e) {
-    if (e.target.closest(".share-open, [aria-controls='share-sheet']")) {
-      hydrateShareLinks();
-      return;
-    }
-    var btn = e.target.closest("[data-share]");
-    if (!btn) return;
-    var kind = btn.getAttribute("data-share");
-    var url = window.location.href.split("#")[0];
-    if (kind === "instagram") {
-      copyText(url);
-      var lbl = btn.querySelector(".share-text");
+      var art = document.querySelector("[data-article], article");
+      var h1 = art && art.querySelector("h1");
+      var t = (art && art.getAttribute("data-title")) || (h1 && h1.textContent.trim()) || document.title;
+      var shareMsg = t + " — Radio Éxito 105.1 FM\n" + url;
+      copyText(shareMsg);
+      var lbl = btn.querySelector(".share-text") || btn.querySelector("span");
       if (lbl) {
         var prev = lbl.textContent;
-        lbl.textContent = "Enlace copiado ✓";
-        setTimeout(function () { lbl.textContent = prev; }, 2500);
+        lbl.textContent = "¡Copiado! Pegalo en el MD ✓";
+        setTimeout(function () { lbl.textContent = prev; }, 3200);
       }
-      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+      if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
         e.preventDefault();
-        navigator.share({ title: document.title, url: url }).catch(function () {});
+        e.stopPropagation();
+        navigator.share({ title: t, text: t + " — Radio Éxito 105.1 FM", url: url }).catch(function () {});
       }
     } else if (kind === "copy") {
       e.preventDefault();
