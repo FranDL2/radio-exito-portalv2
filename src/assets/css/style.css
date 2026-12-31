@@ -1980,3 +1980,11 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   color: #ffffff !important;
   transform: translateY(-1px);
 }
+
+/* === CATEGORIA ABAJO DE LA IMAGEN A LA IZQUIERDA EN TODAS LAS NOTICIAS === */
+.card-body .card-tag, .card-body .tag-row {
+  position: static !important;
+  display: inline-flex !important;
+  margin: 0 0 8px 0 !important;
+  align-self: flex-start !important;
+}

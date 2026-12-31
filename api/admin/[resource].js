@@ -102,7 +102,7 @@ module.exports = async (req, res) => {
   try {
     if (r === "data" && req.method === "GET") {
       try {
-        const keys = ["news", "sponsors", "publicidades", "hero", "programs", "nosotros", "stream", "reviews", "contact", "team"];
+        const keys = ["news", "sponsors", "publicidades", "hero", "programs", "nosotros", "stream", "reviews", "contact", "team", "categorias", "editorialSponsors"];
         const vals = await Promise.all(keys.map((k) => store.get("re:" + k).catch(() => null)));
         const kv = {}; keys.forEach((k, i) => (kv[k] = vals[i]));
         let seedData;
