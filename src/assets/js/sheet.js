@@ -30,7 +30,7 @@
         var s = e.target.closest("[data-share]");
         if (!s) return;
         // Se cierra tras compartir; con "copiar" se deja ver el aviso "¡Copiado!" un instante
-        setTimeout(close, s.getAttribute("data-share") === "copy" ? 1300 : 250);
+        setTimeout(close, s.getAttribute("data-share") === "copy" ? 1500 : 600);
       });
       onKey = function (e) {
         if (sheet.hidden) return;
