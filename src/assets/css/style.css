@@ -1938,3 +1938,33 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   margin-bottom: -14px !important;
 }
 .marquee-item:hover img { transform: none !important; filter: brightness(1.04) !important; }
+
+/* === TARJETA EDITORIAL DE COMPARTIR NOTICIA === */
+.share-card-box {
+  margin: 34px 0 12px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.share-card-head { display: flex; flex-direction: column; gap: 3px; }
+.share-card-head strong { font-size: 1rem; color: var(--text); }
+.share-card-head span { font-size: 0.84rem; color: var(--muted); }
+.share-card-box .share-row { margin: 0 !important; padding: 0 !important; border: none !important; display: flex; flex-wrap: wrap; gap: 10px; }
+.share-card-box .share-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 15px; border-radius: 10px;
+  font-size: 0.88rem; font-weight: 600;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s ease;
+}
+.share-card-box .sh-wa:hover { background: #16a34a; border-color: #16a34a; color: #fff; }
+.share-card-box .sh-fb:hover { background: #1877f2; border-color: #1877f2; color: #fff; }
+.share-card-box .sh-x:hover { background: #0f172a; border-color: #cbd5e1; color: #fff; }
+.share-card-box .sh-copy:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
