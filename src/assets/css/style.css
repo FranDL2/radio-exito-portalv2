@@ -2231,64 +2231,9 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   }
 }
 
-/* === REPRODUCTOR INVERTIDO CON VIDRIO ESMERILADO (BLANCO EN MODO AZUL / AZUL EN MODO BLANCO) === */
-.player-bar, .audio-player, #player-bar, .mini-player, .sticky-player {
-  background: rgba(255, 255, 255, 0.84) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-  backdrop-filter: blur(14px) saturate(140%) !important;
-  border: 1px solid rgba(36, 51, 72, 0.16) !important;
-  color: #182232 !important;
-}
-.player-bar *, .audio-player *, #player-bar *, .mini-player *, .sticky-player * {
-  color: #182232;
-}
-.player-bar .player-title, #player-bar .player-title, .player-bar strong, #player-bar strong {
-  color: #111827 !important;
-}
-.player-bar .player-sub, #player-bar .player-sub, .player-bar .player-status, #player-bar .player-status {
-  color: #475569 !important;
-}
-.player-bar button svg, #player-bar button svg {
-  color: #182232 !important;
-}
-.player-bar .player-play, #player-bar .player-play {
-  background: #b86d4e !important;
-}
-.player-bar .player-play svg, #player-bar .player-play svg {
-  color: #111827 !important;
-  fill: #111827 !important;
-}
 
-/* Modo claro/blanco -> Reproductor en vidrio esmerilado azul pizarra */
-[data-theme="light"] .player-bar, [data-theme="light"] .audio-player,
-[data-theme="light"] #player-bar, [data-theme="light"] .mini-player,
-[data-theme="light"] .sticky-player {
-  background: rgba(26, 37, 54, 0.84) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
-  backdrop-filter: blur(14px) saturate(140%) !important;
-  border: 1px solid rgba(203, 143, 101, 0.30) !important;
-  color: #f8fafc !important;
-}
-[data-theme="light"] .player-bar *, [data-theme="light"] .audio-player *,
-[data-theme="light"] #player-bar *, [data-theme="light"] .mini-player *,
-[data-theme="light"] .sticky-player * {
-  color: #f8fafc;
-}
-[data-theme="light"] .player-bar .player-title, [data-theme="light"] #player-bar .player-title,
-[data-theme="light"] .player-bar strong, [data-theme="light"] #player-bar strong {
-  color: #ffffff !important;
-}
-[data-theme="light"] .player-bar .player-sub, [data-theme="light"] #player-bar .player-sub,
-[data-theme="light"] .player-bar .player-status, [data-theme="light"] #player-bar .player-status {
-  color: #cbd5e1 !important;
-}
-[data-theme="light"] .player-bar button svg, [data-theme="light"] #player-bar button svg {
-  color: #ffffff !important;
-}
-[data-theme="light"] .player-bar .player-play, [data-theme="light"] #player-bar .player-play {
-  background: #cb8f65 !important;
-}
-[data-theme="light"] .player-bar .player-play svg, [data-theme="light"] #player-bar .player-play svg {
-  color: #111827 !important;
-  fill: #111827 !important;
+/* === FONDO DE PUBLICIDAD ADAPTADO AL MODO CLARO === */
+[data-theme="light"] .pub-inline-media {
+  background: #f1f5f9 !important;
+  border-bottom: 1px solid rgba(36, 51, 72, 0.08) !important;
 }
