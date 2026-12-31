@@ -31,10 +31,12 @@
       '</div>';
   }
   function onShare(e) {
-    var el = e.target.closest && e.target.closest(".m-share-link");
+    var el = e.target.closest("[data-share]");
     if (!el || (e.type === "keydown" && e.key !== "Enter")) return;
+    var val = el.getAttribute("data-share") || "";
+    if (!/^https?:\/\//i.test(val)) return;
     e.preventDefault(); e.stopPropagation();
-    var u = el.getAttribute("data-share") || ""; if (/^https?:\/\//i.test(u)) { window.open(u, "_blank", "noopener,noreferrer"); }
+    window.open(val, "_blank", "noopener,noreferrer");
   }
   window.addEventListener("click", onShare, true);
   window.addEventListener("keydown", onShare, true);
