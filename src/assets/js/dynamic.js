@@ -759,12 +759,12 @@ function article() {
   function buildAdCard(s) {
     var title = escAd(s.nombre || "Auspiciante local");
     var img = '<img src="' + escAd(s.imagen) + '" alt="' + title + '" loading="lazy" decoding="async">';
-    var media = '<div class="pub-inline-media"><span class="pub-inline-badge">Publicidad</span>' + img + '</div>';
+    var media = '<div class="pub-inline-media">' + img + '</div>';
     var foot = s.url
       ? '<div class="pub-inline-foot"><span>Espacio comercial</span><span class="pub-inline-cta">Consultar →</span></div>'
       : '<div class="pub-inline-foot"><span>Auspiciante en La Cruz</span></div>';
     var body = '<div class="card-body pub-inline-body">' +
-      '<div><span class="card-tag-row"><span class="card-tag">Auspiciante local</span></span>' +
+      '<div><span class="card-tag-row"><span class="card-tag">Publicidad</span></span>' +
       '<h3>' + title + '</h3>' +
       '<p class="card-excerpt-grid">Comercio y servicio adherido a Radio Éxito 105.1 FM.</p></div>' +
       foot + '</div>';

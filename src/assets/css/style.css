@@ -2140,3 +2140,36 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   background: rgba(203, 143, 101, 0.12);
 }
 @media (max-width: 640px) { .header-socials { display: none; } }
+
+/* === FIX FINAL: PUBLICIDAD SIN BORDES BLANCOS + VOLANTA ABAJO DE FOTO EN INICIO Y /NOTICIAS/ === */
+.pub-inline-media {
+  padding: 0 !important;
+  background: transparent !important;
+  aspect-ratio: 16 / 10 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+.pub-inline-media img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 0 !important;
+  display: block !important;
+}
+
+/* Forzar volanta naranja limpia debajo de la foto en /noticias/, stacked-stories y todas las grillas */
+.news-grid .card-tag-row,
+.noticias-grid .card-tag-row,
+#noticias-grid .card-tag-row,
+.stacked-stories .card-tag-row,
+.stacked-content .card-tag-row,
+.card-media + .card-body .card-tag-row,
+.card .card-tag-row {
+  position: static !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  align-self: flex-start !important;
+}
