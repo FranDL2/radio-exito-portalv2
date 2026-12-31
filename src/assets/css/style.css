@@ -2173,3 +2173,37 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
   background: transparent !important;
   align-self: flex-start !important;
 }
+
+/* === FIX FINAL 3 DETALLES: FLYER COMPLETO SIN RECORTAR + STACKED VOLANTA + PUBLICIDAD EN /NOTICIAS/ === */
+.pub-inline-media {
+  background: #131c2b !important;
+  padding: 6px !important;
+  aspect-ratio: 16 / 10 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.pub-inline-media img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+}
+
+/* Forzar volanta PUBLICIDAD debajo de la foto arriba del titulo tambien en /noticias/ */
+.pub-inline-card .card-tag-row,
+.pub-inline-body .card-tag-row,
+#noticias-grid .pub-inline-card .card-tag-row,
+.news-grid .pub-inline-card .card-tag-row,
+.card-stacked .card-tag-row {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  display: inline-flex !important;
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  align-self: flex-start !important;
+}
