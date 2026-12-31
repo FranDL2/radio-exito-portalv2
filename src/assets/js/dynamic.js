@@ -40,7 +40,7 @@
   window.addEventListener("keydown", onShare, true);
   function card(n, size, mobile) {
     var img = n.imagen ? '<img src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="640" height="400" loading="' + (size === "lead" ? "eager" : "lazy") + '" decoding="async">' : PLACEHOLDER;
-    var preview = n.resumen ? ' data-preview="' + esc(cleanPreview(n.resumen)) + '"' : "";
+    var rawB = String(n.html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); var mins = Math.max(1, Math.round((rawB ? rawB.split(" ").length : 120) / 180)); var deepT = rawB && rawB.length > 40 ? rawB.slice(0, 175) + "…" : cleanPreview(n.resumen || ""); var preview = deepT ? ' data-preview="' + esc("⏱ Lectura: " + mins + " min · " + deepT) + '"' : "";
     var previewImg = n.imagen ? ' data-preview-img="' + esc(n.imagen) + '"' : "";
     return '<a class="card' + (size ? " card-" + size : "") + '" href="' + esc(n.url) + '" data-cat="' + esc(n.categoria) + '"' + preview + previewImg + ' data-reveal>' +
       '<div class="card-media">' + img + '</div><div class="card-body"><span class="card-tag-row">' + (n.ultimaHora ? '<span class="tag-live"><span class="live-dot" aria-hidden="true"></span>Última hora</span>' : "") + '<span class="card-tag">' + esc(catName(n.categoria)) + '</span></span>' +
@@ -839,36 +839,33 @@ document.addEventListener("click", function (e) {
   requestAnimationFrame(step);
 });
 
+
 /* === MARQUESINA EDITORIAL DE AUSPICIANTES (EDITABLE EN /ADMIN) === */
-(function renderEditorialSponsors() {
-  function run() {
-    var band = document.getElementById("editorial-sponsors-band");
-    var track = document.getElementById("esp-marquee-track");
+(function () {
+  var DEF = [
+    { nombre: "Yetapa Mates", rubro: "ARTESANÍA REGIONAL", desc: "Identidad litoraleña en cada mate", siglas: "YM", url: "/publicidad.html" },
+    { nombre: "La Colorada", rubro: "CARNES & VINOS", desc: "Producción cruceña · Av. Juan Bra...", siglas: "LC", url: "/publicidad.html" },
+    { nombre: "Tu marca aquí", rubro: "ESPACIO PUBLICITARIO", desc: "Consultá planes en Radio Éxito 105.1", siglas: "+", url: "/publicidad.html" }
+  ];
+  function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function paint(list) {
+    var band = document.getElementById("editorial-sponsors-band"), track = document.getElementById("esp-marquee-track");
     if (!band || !track) return;
-    var rawEsp = Array.isArray(data && data.editorialSponsors) ? data.editorialSponsors.filter(function (x) { return x && x.activo !== false; }) : null;
-    var items = rawEsp !== null ? rawEsp : [
-      { nombre: "Yetapa Mates", rubro: "ARTESANÍA REGIONAL", desc: "Identidad litoraleña en cada mate", siglas: "YM", url: "/publicidad.html" },
-      { nombre: "La Colorada", rubro: "CARNES & VINOS", desc: "Producción cruceña · Av. Juan Bra...", siglas: "LC", url: "/publicidad.html" },
-      { nombre: "Tu marca aquí", rubro: "ESPACIO PUBLICITARIO", desc: "Consultá planes en Radio Éxito 105.1", siglas: "+", url: "/publicidad.html" }
-    ];
+    var items = Array.isArray(list) ? list.filter(function (x) { return x && x.activo !== false; }) : DEF;
     if (!items.length) { band.style.display = "none"; return; }
     band.style.display = "";
-    var cardsHtml = items.map(function (it) {
-      var siglas = esc(it.siglas || (it.nombre || "RE").slice(0, 2).toUpperCase());
-      var avatar = it.imagen ? '<img src="' + esc(it.imagen) + '" alt="' + esc(it.nombre || "") + '">' : siglas;
-      var href = it.url ? esc(it.url) : "/publicidad.html";
-      var target = /^https?:///i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
-      return '<a class="esp-card" href="' + href + '"' + target + '>' +
-        '<div class="esp-avatar">' + avatar + '</div>' +
-        '<div class="esp-info">' +
-          '<div class="esp-name">' + esc(it.nombre || "") + '</div>' +
-          '<div class="esp-rubro">' + esc(it.rubro || "") + '</div>' +
-          '<div class="esp-desc">' + esc(it.desc || "") + '</div>' +
-        '</div></a>';
+    var html = items.map(function (it) {
+      var sg = escH(it.siglas || (it.nombre || "RE").slice(0, 2).toUpperCase());
+      var av = it.imagen ? '<img src="' + escH(it.imagen) + '" alt="' + escH(it.nombre || "") + '">' : sg;
+      var href = it.url ? escH(it.url) : "/publicidad.html";
+      var tg = /^https?:\/\//i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return '<a class="esp-card" href="' + href + '"' + tg + '><div class="esp-avatar">' + av + '</div><div class="esp-info"><div class="esp-name">' + escH(it.nombre || "") + '</div><div class="esp-rubro">' + escH(it.rubro || "") + '</div><div class="esp-desc">' + escH(it.desc || "") + '</div></div></a>';
     }).join("");
-    track.innerHTML = cardsHtml + cardsHtml;
+    track.innerHTML = html + html;
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
-  else run();
-  window.addEventListener("re:data-updated", run);
+  function boot() {
+    paint(null);
+    fetch("/api/public").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && Array.isArray(d.editorialSponsors)) paint(d.editorialSponsors); }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

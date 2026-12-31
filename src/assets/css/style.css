@@ -1841,3 +1841,9 @@ a:hover, .nav-link[aria-current="page"], .nav-link:hover, .site-footer a:hover {
 .esp-name { font-size: 0.98rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .esp-rubro { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 2px 0; }
 .esp-desc { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.tiempo-aire, .tiempo-aire *, .stat[data-stat-id="tiempo-aire"] .stat-num, .stat[data-stat-id="tiempo-aire"] .stat-num * { color: #b86d4e !important; }
+[data-theme="dark"] .tiempo-aire, [data-theme="dark"] .tiempo-aire *, [data-theme="dark"] .stat[data-stat-id="tiempo-aire"] .stat-num, [data-theme="dark"] .stat[data-stat-id="tiempo-aire"] .stat-num * { color: #cb8f65 !important; }
+.sponsor-item, .sponsors-track a, .sponsor-card { backface-visibility: hidden !important; }
+.sponsor-item:hover, .sponsors-track a:hover, .sponsor-card:hover { transform: scale(1.06) !important; z-index: 5 !important; }
+.sponsor-item img, .sponsors-track img, .sponsor-card img { image-rendering: high-quality !important; backface-visibility: hidden !important; }
