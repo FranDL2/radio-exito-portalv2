@@ -170,12 +170,9 @@ function article() {
       '<h1>' + esc(n.title) + '</h1>' + (n.resumen ? '<p class="article-lead">' + esc(n.resumen) + '</p>' : "") + '<p class="article-meta"><time datetime="' + esc(n.fecha) + '">' + esc(fmt.format(new Date(n.fecha))) + '</time></p>' +
       (n.imagen ? '<img class="article-cover" src="' + esc(n.imagen) + '" alt="' + esc(n.title) + '" width="1200" height="675">' : "") + '</div>' +
       '<div class="container article-body">' + embeds(n.html) +   // ya viene saneado por el servidor
-      '<div class="share-card-box"><div class="share-card-head"><strong>¿Te sirvió esta noticia? Compartila</strong><span>Difundí la información de La Cruz y la región</span></div><div class="share-row">' +
-      '<a class="share-btn sh-wa" target="_blank" rel="noopener noreferrer" data-no-router href="https://api.whatsapp.com/send?text=' + encodeURIComponent(msg) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.2-1.4A10 10 0 1012 2zm5.7 14.2c-.3.7-1.4 1.3-2 1.4-.5.1-1.2.2-3.8-.8-3.2-1.3-5.3-4.5-5.5-4.7-.2-.2-1.3-1.7-1.3-3.3s.8-2.3 1.1-2.6c.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5.3.7 1 2.3 1 2.5.1.2.1.4 0 .6-.1.2-.2.3-.4.5l-.5.6c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.1.5.1.7-.1.2-.2.8-.9 1-1.2.2-.3.4-.2.7-.1.3.1 1.9.9 2.2 1.1.3.1.5.2.6.3.1.2.1.9-.2 1.6z"/></svg><span>WhatsApp</span></a>' +
-      '<a class="share-btn sh-fb" target="_blank" rel="noopener noreferrer" data-no-router href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0022 12z"/></svg><span>Facebook</span></a>' +
-      '<a class="share-btn sh-x" target="_blank" rel="noopener noreferrer" data-no-router href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(n.title) + '&url=' + encodeURIComponent(url) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22H16.7l-5.2-6.8L5.5 22H2.4l8.1-9.3L1.1 2h6.8l4.7 6.2L18.9 2zm-1.2 18h1.7L7.4 4h-1.8l12.1 16z"/></svg><span>X</span></a>' +
-      '<button class="share-btn sh-copy" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href.split('#')[0]);var s=this.querySelector('span');s.textContent='¡Copiado! ✓';setTimeout(function(){s.textContent='Copiar enlace';},1800)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span>Copiar enlace</span></button>' +
-      '</div></div></div>' +
+      '<div class="share-row"><span class="share-label">Compartir</span><a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://api.whatsapp.com/send?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' +
+      '<a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '">Facebook</a>' +
+      '<a class="share-btn" target="_blank" rel="noopener noreferrer" data-no-router href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(n.title) + '&url=' + encodeURIComponent(url) + '">X</a></div></div>' +
       (related.length ? '<div class="container related"><div class="section-bar"><h2>También te puede interesar</h2></div><div class="news-grid">' + related.map(function (x) { return card(x); }).join("") + '</div></div>' : "") + '</article>';
     after();
   }
@@ -887,3 +884,18 @@ document.addEventListener("click", function (e) {
     if (t && !t.innerHTML) paint(window.__RE_ESP_CACHE);
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+document.addEventListener("click", function (e) {
+  var ig = e.target.closest("[data-copy-ig]");
+  if (ig && navigator.clipboard) {
+    navigator.clipboard.writeText(location.href.split("#")[0]);
+    var s = ig.querySelector("span");
+    if (s) { s.textContent = "Link copiado · IG ✓"; setTimeout(function () { s.textContent = "Instagram"; }, 2200); }
+  }
+  var cp = e.target.closest("[data-copy-link]");
+  if (cp && navigator.clipboard) {
+    navigator.clipboard.writeText(location.href.split("#")[0]);
+    var s2 = cp.querySelector("span");
+    if (s2) { s2.textContent = "¡Copiado! ✓"; setTimeout(function () { s2.textContent = "Copiar enlace"; }, 1800); }
+  }
+});
